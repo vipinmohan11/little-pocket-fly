@@ -26,16 +26,10 @@ function chip(){}
 function bchip(){}
 
 /* ---------- Orte: Thema bestimmt, welche Freunde dort leben ---------- */
-var PTHEME={sagrada:'kunst',pgaudi:'kunst',avgaudi:'kunst',santpau:'kunst',honest:'essen',milla:'kunst',batllo:'kunst',amatller:'kunst',pcat:'stadt',
- rambla:'stadt',boq:'essen',reial:'kunst',pallaresa:'essen',cath:'stadt',felip:'stadt',bisbe:'stadt',conesa:'essen',august:'stadt',rei:'stadt',smm:'stadt',bornccm:'stadt',pizza:'essen',
- tres:'park',guell:'park',picnic3:'park',bunkers:'hoch',vicens:'kunst',vila:'stadt',sol:'stadt',virreina:'stadt',tapeo:'essen',
- cosmo:'hoch',arc:'stadt',cascada:'park',lake:'meer',mammoth:'park',picasso:'kunst',paradeta:'essen',
- colom:'meer',ramblamar:'meer',bmarket:'essen',cova:'essen',estel:'meer',beach:'meer',peix:'meer',bogatell:'meer',
- funic:'hoch',castle:'hoch',alcalde:'hoch',brossa:'park',anella:'hoch',mnac:'kunst',blai:'essen',fountain:'meer'};
-var THEMES_N={meer:'am Meer und am Wasser',park:'in Parks und Gärten',kunst:'an Kunst- und Gaudí-Häusern',stadt:'in alten Gassen und auf Plätzen',essen:'auf Märkten und beim Essen',hoch:'auf Hügeln und Aussichtspunkten'};
+var THEMES_N={meer:'am Meer und am Wasser',park:'in Parks und Gärten',kunst:'bei Kunst und besonderen Bauwerken',stadt:'in alten Gassen und auf Plätzen',essen:'auf Märkten und beim Essen',hoch:'auf Hügeln und Aussichtspunkten'};
 var TPOOL={meer:['plansch','muschi','regenb','eisi'],park:['blatti','pilzi','felsi','schlumm'],kunst:['drachi','kristo','goldi','felsi'],stadt:['felsi','schatti','schlumm','blitzi'],essen:['flamm','eisi','pilzi','goldi'],hoch:['blitzi','regenb','schatti','kristo']};
 (function(){var eg=SPEC.filter(function(s){return s.src==='egg'}),ts=['meer','park','kunst','stadt','essen','hoch'];eg.forEach(function(s,i){TPOOL[ts[i%ts.length]].push(s.id)})})();
-function themeOf(id){return PTHEME[id]||'stadt'}
+function themeOf(id){return (STOPID[id] && STOPID[id].th) || 'stadt'}
 function speciesThemes(spid){return Object.keys(TPOOL).filter(function(t){return TPOOL[t].indexOf(spid)>-1})}
 
 /* ---------- Wachsen: denselben Freund wieder finden ---------- */
@@ -135,15 +129,27 @@ ACT.geoSkipYes=function(id){S.stadt.skip[id]=1;S.mu.tgs=TGV().filter(function(x)
 ACT.geoSkipNo=function(){closeSheet();if(GEO.after)GEO.after()};
 
 var PICKD=null,PICKM='tag';
-var NT=CITY.length,SITOK=TRIP_ID!=='t2';
-function pickIds(d){return d>=NT?SIT.map(function(x){return x.id}):dayStops(d).map(function(x){return x.id})}
-function regList(){if(SITOK)return [['bcn','Barcelona','Tag 1 bis 6'],['sit','Sitges','Tagesausflug']];var o=[];CITY.forEach(function(d,i){var r=o.filter(function(x){return x[0]===d.city})[0];if(r)r[3]=i;else o.push([d.city,d.city,'',i,i])});return o.map(function(r){return [r[0],r[1],'Tag '+(r[4]+1)+(r[3]!=null&&r[3]!==r[4]?' bis '+(r[3]+1):'')]})}
-function regIds(r){if(r==='sit')return pickIds(NT);return CITY.map(function(_,i){return i}).filter(function(i){return SITOK||CITY[i].city===r}).reduce(function(a,i){return a.concat(pickIds(i))},[]).filter(function(x,i,a){return a.indexOf(x)===i})}
+var NT = CITY.length;
+function pickIds(day) {
+ return dayStops(day).map(function(stop) { return stop.id; });
+}
+function regList() {
+ return Array.from(new Set(CITY.map(function(day) { return day.city; }))).map(function(city) {
+  var days = Array.from({length: NT}, function(_, i) { return i + 1; })
+   .filter(function(day) { return CT(day - 1).city === city; });
+  return [city, city, 'Tag ' + days.join(', ')];
+ });
+}
+function regIds(city) {
+ return Array.from(new Set(CITY.flatMap(function(_, i) {
+  return CT(i).city === city ? pickIds(i) : [];
+ })));
+}
 ACT.geoPickM=function(m){PICKM=m;ACT.geoPick()};
-ACT.geoPick=function(d){var ds=tripDates();if(d!=null&&d!=='')PICKD=+d;if(PICKD==null)PICKD=Math.min(curSlot(),NT-1);PICKD=Math.max(0,Math.min(SITOK?NT:NT-1,PICKD));
+ACT.geoPick=function(d){var ds=tripDates();if(d!=null&&d!=='')PICKD=+d;if(PICKD==null)PICKD=Math.min(curSlot(),NT-1);PICKD=Math.max(0,Math.min(NT-1,PICKD));
  var tg=TGV(),mt='<div class="seg" style="margin-bottom:10px"><button class="'+(PICKM==='tag'?'on':'')+'" data-act="geoPickM" data-a="tag">Nach Tag</button><button class="'+(PICKM==='reg'?'on':'')+'" data-act="geoPickM" data-a="reg">Nach Gebiet</button></div>',body;
  function row(id){var o=STOPID[id],d=GEO.lat&&o.lat?hav(GEO.lat,GEO.lng,o.lat,o.lng):null,met=S.mu.met[id],t=tg.indexOf(id)>-1;return '<button class="gpr'+(t?' on':'')+(met?' done':'')+'" '+(met?'disabled':'data-act="geoTgt" data-a="'+id+'"')+'><span class="gck">'+(t?'✓':'')+'</span><b>'+esc(pname(id))+'</b><span>'+(d!=null&&d<=FARM?fmtD(d):'')+'</span><i>'+(met?'gefunden':'')+'</i></button>'}
- if(PICKM==='tag'){var tabs=CITY.map(function(_,i){return i}).concat(SITOK?[NT]:[]).map(function(i){var n=pickIds(i).filter(function(x){return tg.indexOf(x)>-1}).length;return '<button class="dtab'+(i===PICKD?' on':'')+'" data-act="geoPick" data-a="'+i+'">'+(i===NT?'Sitges':'Tag '+(i+1))+(n?' <span class="tag" style="height:18px">'+n+'</span>':'')+'</button>'}).join(''),ids=pickIds(PICKD),open=ids.filter(function(x){return !S.mu.met[x]}),allOn=open.length&&open.every(function(x){return tg.indexOf(x)>-1}),c=PICKD<NT?CT(PICKD):null;
+ if(PICKM==='tag'){var tabs=CITY.map(function(_,i){return i}).map(function(i){var n=pickIds(i).filter(function(x){return tg.indexOf(x)>-1}).length;return '<button class="dtab'+(i===PICKD?' on':'')+'" data-act="geoPick" data-a="'+i+'">'+('Tag '+(i+1))+(n?' <span class="tag" style="height:18px">'+n+'</span>':'')+'</button>'}).join(''),ids=pickIds(PICKD),open=ids.filter(function(x){return !S.mu.met[x]}),allOn=open.length&&open.every(function(x){return tg.indexOf(x)>-1}),c=PICKD<NT?CT(PICKD):null;
   body='<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">'+tabs+'</div><div class="row" style="gap:6px;margin-bottom:8px;flex-wrap:wrap"><button class="gskip go" data-act="geoTgtSet" data-a="d|'+PICKD+'">'+(allOn?'Alle abwählen':'Alle dieses Tages wählen')+'</button></div><div class="col" style="gap:6px;max-height:40vh;overflow:auto">'+ids.map(row).join('')+'</div>'}
  else{body='<div class="col" style="gap:8px">'+regList().map(function(r){var ids=regIds(r[0]),open=ids.filter(function(x){return !S.mu.met[x]}),n=open.filter(function(x){return tg.indexOf(x)>-1}).length,allOn=open.length&&n===open.length;return '<button class="gpr'+(allOn?' on':'')+'" data-act="geoTgtSet" data-a="r|'+r[0]+'"><span class="gck">'+(allOn?'✓':'')+'</span><b>'+r[1]+'<small style="display:block;font-weight:600;color:var(--ink3)">'+r[2]+' · '+open.length+' Orte offen</small></b><span>'+(n?n+' gewählt':'')+'</span><i>'+(allOn?'abwählen':'alle wählen')+'</i></button>'}).join('')+'</div>'}
  sheet('<h2 class="disp" style="font-size:26px">Ziele wählen</h2><p class="muted" style="margin:4px 0 8px;font-size:14px">Du kannst mehrere wählen. Gewählt: <b>'+tg.length+'</b></p>'+mt+body+'<div class="row" style="margin-top:12px;gap:8px;flex-wrap:wrap"><button class="b p" data-act="closeSheet">Fertig</button>'+(tg.length?'<button class="b" data-act="geoTgtNone">Nichts gewählt</button>':'')+'<button class="b" data-act="geoInfo">GPS-Details</button></div>')};
@@ -154,7 +160,7 @@ ACT.geoUnskip=function(id){delete S.stadt.skip[id];save();geoCalc();ACT.geoInfo(
 ACT.geoSkip1=function(id){geoAsk(id,null)};
 ACT.geoInfoRef=function(){closeSheet();geoRefresh()};
 function geoWeak(){return GEO.st==='err'||GEO.st==='deny'||(GEO.st==='wait'&&Date.now()-GEO.t0>25000)||(GEO.weakSince&&Date.now()-GEO.weakSince>20000)}
-function geoInit(){if(!('geolocation' in navigator)){GEO.st='err';return}
+function geoInit(){if(GEO.st!=='off')return;if(!('geolocation' in navigator)){GEO.st='err';return}
  try{navigator.permissions.query({name:'geolocation'}).then(function(r){if(r.state==='granted')geoStart();else if(r.state==='denied'){GEO.st='deny';geoPaint()}else{GEO.st='ask';geoPaint()}}).catch(function(){GEO.st='ask';geoPaint()})}catch(e){GEO.st='ask'}}
 ACT.geoGo=function(){geoRefresh()};
 function geoStale(){return GEO.st!=='ok'||Date.now()-GEO.last>30000}
@@ -162,7 +168,7 @@ function geoRefresh(){if(GEO.watch!=null){try{navigator.geolocation.clearWatch(G
  try{navigator.geolocation.getCurrentPosition(geoFix,function(){},{enableHighAccuracy:true,maximumAge:0,timeout:20000})}catch(e){}geoPaint()}
 function rbtn(){var sp=GEO.spin&&Date.now()-GEO.spin<6000;return '<button class="grf'+(sp?' spin':'')+'" data-act="geoGo" aria-label="Standort neu suchen">'+ICON('M20 11a8 8 0 10-2.3 5.7M20 4v7h-7','currentColor',2.4)+'</button>'}
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&GEO.st==='ok'){GEO.shown={}}});
-function geoPaint(){var b=document.getElementById('geobox');if(b)b.innerHTML=geoInner(b.getAttribute('data-big')==='1');var f=document.getElementById('geofab');var show=(GEO.found||GEO.wild)&&!document.getElementById('geobox')&&!document.querySelector('.sheet')&&!document.getElementById('catch');
+function geoPaint(){var b=document.getElementById('geobox');if(b)b.innerHTML=geoInner(b.getAttribute('data-big')==='1');var f=document.getElementById('geofab');var show=GEO.st==='ok'&&(GEO.found||GEO.wild)&&!document.getElementById('geobox')&&!document.querySelector('.sheet')&&!document.getElementById('catch');
  if(show&&!f){f=document.createElement('button');f.id='geofab';f.setAttribute('data-act','geoCatch');document.body.appendChild(f)}if(f){if(show)f.innerHTML='<span class="gfs">'+silh()+'</span><b>'+(GEO.found?'Ein Freund ist hier!':'Ein wilder Freund!')+'</b><span>Antippen</span>';else f.remove()}}
 function silh(){var sp=GEO.found?(SPEC_BY[TPOOL[themeOf(GEO.found)][0]]||SPEC[0]):(SPEC_BY.schatti||SPEC[0]);return cre(sp,1,1)}
 function heat(){if(!GEO.near)return HEAT[5];return HEAT[Math.max(0,GEO.lvl)]}
@@ -186,9 +192,8 @@ var PQ_FIRST=true;
 ACT.hereAt=function(id){if(S.mu.met[id])return toast('Hier warst du schon. Dein Freund wartet im Dex.');toast('Geh mit Mama oder Papa hin und öffne dort die App.')};
 
 /* ---------- Seite „Suchen“ ---------- */
-ROUTES.suchen=function(){return ROUTES.home()};
-function _oldSuchen(){xpInit();var L=lvlBar(),m=S.mu,ps=planStops(),met=ps.filter(function(x){return m.met[x.id]}).length,all=ps.length;
- return '<div class="scr"><div class="hd"><div class="t"><span class="lab">Wo ist mein Freund?</span><h1 class="disp">Suchen</h1></div><div class="sp"></div><button class="icb" data-act="sndTgl" aria-label="Ton">'+ICON(sndOn()?'M4 9v6h4l5 4V5L8 9H4zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11':'M4 9v6h4l5 4V5L8 9H4zM16 9l5 6M21 9l-5 6','currentColor',2)+'</button></div>'+
+ROUTES.suchen=function(){xpInit();var L=lvlBar(),m=S.mu,ps=planStops(),met=ps.filter(function(x){return m.met[x.id]}).length,all=ps.length;
+ return '<div class="scr"><div class="hd"><div class="t"><span class="lab">Unterwegs</span><h1 class="disp">Freunde suchen</h1></div><div class="sp"></div><button class="icb" data-act="sndTgl" aria-label="Ton">'+ICON(sndOn()?'M4 9v6h4l5 4V5L8 9H4zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11':'M4 9v6h4l5 4V5L8 9H4zM16 9l5 6M21 9l-5 6','currentColor',2)+'</button></div>'+
  '<div class="bd" style="display:flex;flex-direction:column;gap:14px;min-height:0"><div id="geobox" data-big="1" class="hcard sbig">'+geoInner(true)+'</div>'+
  '<div class="sgrid2"><div class="hcard">'+meisterHtml()+'</div><div class="hcard"><div class="row"><span class="h2t">Orte</span><div class="sp"></div><span class="lab">'+met+' von '+all+'</span></div><p class="muted" style="font-size:15px;margin-top:8px">Laufe mit Mama und Papa zu den Orten der Reise. Wenn es heiß wird, ist ein Freund ganz nah. Öffne dann die App.</p></div></div></div></div>'};
 function meisterHtml(){xpInit();var L=lvlBar(),m=S.mu,got=Object.keys(m.bd||{}).length,nx=BADGES.filter(function(b){return !(m.bd||{})[b[0]]}).slice(0,2);
@@ -198,5 +203,6 @@ function meisterHtml(){xpInit();var L=lvlBar(),m=S.mu,got=Object.keys(m.bd||{}).
 function badgesHtml(){var m=S.mu;m.bd=m.bd||{};return '<div class="bdgrid">'+BADGES.map(function(b){var on=!!m.bd[b[0]];return '<div class="pn bdg'+(on?' on':'')+'"><span class="bdgi">'+ICON(IC.star,on?'#fff':'var(--ink3)',2.4)+'</span><b>'+esc(b[1])+'</b><small>'+esc(b[2])+'</small>'+(on?'<span class="lab" style="font-size:12px">'+esc(m.bd[b[0]].split('-').reverse().join('.'))+'</span>':'')+'</div>'}).join('')+'</div>'}
 
 /* ---------- Start ---------- */
-window.addEventListener('DOMContentLoaded',function(){xpInit();if(S.mu.wp)GEO.wild=1;geoInit()});
+window.addEventListener('DOMContentLoaded',function(){xpInit();if(S.mu.wp)GEO.wild=1});
+ROUTES['post:suchen']=geoInit;
 window.addEventListener('hashchange',function(){setTimeout(geoPaint,50)});

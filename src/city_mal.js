@@ -1,11 +1,17 @@
-/* ===== Reise 2: Mallorca, Valencia, Alicante (25.12.2026 bis 01.01.2027). Koordinaten aus OpenStreetMap (Nominatim). Texte direkt auf Deutsch.
-   Welche Reise gilt, entscheidet S.trip.id ('t1' Barcelona, 't2' diese Reise). CITY zeigt auf die gewählte Reise. ===== */
-var TRIPS={t1:{id:'t1',name:'Barcelona',depart:'2026-10-20',back:'2026-10-25',city:'Barcelona',legs:[{city:'Hannover',code:'HAJ',region:'DE'},{city:'Barcelona',code:'BCN',region:'EU'},{city:'Hannover',code:'HAJ',region:'DE'}]},
- t2:{id:'t2',name:'Mallorca · Valencia · Alicante',short:'Spanien',depart:'2026-12-25',back:'2027-01-01',city:'Spanien',legs:[{city:'Hannover',code:'HAJ',region:'DE'},{city:'Palma',code:'PMI',region:'EU'},{city:'Valencia',code:'VLC',region:'EU'},{city:'Alicante',code:'ALC',region:'EU'},{city:'Hannover',code:'HAJ',region:'DE'}]}};
-var TRIP_ID=(function(){try{var s=JSON.parse(localStorage.getItem('kofferforscher.v1')||'null');return s&&s.trip&&s.trip.id==='t2'?'t2':'t1'}catch(e){return 't1'}})();
-/* Ort: P(id, Name, lat, lng, Art, Zeit, Kinder-Satz, Info für Eltern, Thema, Frage[4]) */
+/* Mallorca, Valencia und Alicante. Die Ortsdaten werden auch offline verwendet. */
+const SPAIN_TRIP = {
+ id: 't2', name: 'Mallorca · Valencia · Alicante', region: 'EU',
+ depart: '2026-12-25', back: '2027-01-01',
+ legs: [
+  {city:'Hannover', code:'HAJ', region:'DE'},
+  {city:'Palma', code:'PMI', region:'EU'},
+  {city:'Valencia', code:'VLC', region:'EU'},
+  {city:'Alicante', code:'ALC', region:'EU'},
+  {city:'Hannover', code:'HAJ', region:'DE'}
+ ]
+};
 function P(id,n,lat,lng,k,t,kid,why,th,q,extra){var o={id:id,n:n,lat:lat,lng:lng,k:k,t:t,c:'Preis vor Ort prüfen',kid:kid,why:why,tip:'',th:th,q:q};if(extra)for(var x in extra)o[x]=extra[x];return o}
-var CITY_MAL=[
+var CITY=[
 {id:'m1',dow:'Fr',date:'25 Dez',city:'Palma',title:'Weihnachts-Flug nach Palma',area:'Hannover · Palma',start:'Flughafen Hannover (HAJ)',budget:'',
  lede:'Reisetag: Koffer, Flug und am Abend die ersten Lichter in Palma.',
  stops:[
@@ -105,5 +111,20 @@ var CITY_MAL=[
  spot:['Etwas aus dem Koffer','Ein Foto vom Urlaub','Ein Souvenir','Schnee oder Regen?','Dein Bett']}
 ];
 TRANSIT['m1:m_pmi']='Flug Hannover → Palma';TRANSIT['m1:m_born']='Vom Flughafen mit Taxi oder Bus ins Zentrum';TRANSIT['m2:m_bellver']='Bus oder Taxi hinauf zur Burg';TRANSIT['m2:m_strand']='Bus oder Taxi zum Strand';TRANSIT['m3:m_ajunt']='Flug Palma → Valencia (morgens), dann in die Stadt';TRANSIT['m4:m_gulliver']='Zu Fuß oder mit dem Bus am Park entlang';TRANSIT['m4:m_turia']='Zu Fuß durch den Park';TRANSIT['m4:m_bioparc']='Bus oder Taxi';TRANSIT['m5:m_esplan']='Zug Valencia → Alicante, dann zu Fuß in die Stadt';TRANSIT['m7:m_alc']='Taxi oder Bus zum Flughafen';TRANSIT['m8:m_masch']='Vom Flughafen nach Hause, später mit Bus oder Bahn';
-var CITY_BCN=CITY;
-var CITY=TRIP_ID==='t2'?CITY_MAL:CITY_BCN;
+
+var STOPID = {};
+var PCITY = {};
+CITY.forEach(function(day, dayIndex) {
+ day.stops.concat(day.extras).forEach(function(stop, index) {
+  stop.day = dayIndex;
+  stop.x = index >= day.stops.length;
+  stop.idx = stop.x ? -1 : index;
+  STOPID[stop.id] = stop;
+  PCITY[stop.n] = stop.city || day.city;
+ });
+});
+// Reise- und Ankunftstage enthalten Orte in zwei Städten.
+PCITY[STOPID.m_haj.n] = 'Hannover';
+var PLACE = STOPID;
+function pdisp(place) { return place.n; }
+function pname(id) { return STOPID[id] ? STOPID[id].n.replace(/\s*\(.*?\)/g, '') : ''; }

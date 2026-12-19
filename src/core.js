@@ -3,9 +3,10 @@ var APP_VERSION='1.1.0';
 var KEY='kofferforscher.v1';
 var DEFAULTS={
  theme:{c:'ozean',m:'hell'},
- v:7,pin:null,lim:90,used:{},wused:{},pauseUntil:0,mins:{vor:30,hgr:30,auf:30,wie:40,wes:30,rek:20,tag:20},wpaused:{},
+ v:7,pin:null,lim:90,used:{},wused:{},pauseUntil:0,mins:{vor:30,hgr:30,auf:30,wie:40,wes:30,rek:20,tag:20,farben:20},wpaused:{},
  names:{mascot:'Muya',wesen:'Schatzsuche',kind:'',people:[]},ts:1,
- trip:{id:'t1',name:'Barcelona',depart:'2026-10-20',back:'2026-10-25',region:'EU',legs:[{city:'Hannover',code:'HAJ',region:'DE'},{city:'Barcelona',code:'BCN',region:'EU'},{city:'Hannover',code:'HAJ',region:'DE'}]},
+ trip:SPAIN_TRIP,
+ colors:{valencia:{picks:{},cardDate:null}},
  archive:[],
  pack:{done:{},na:{},custom:[],region:'EU',allRegions:false,person:'kind',cat:0},
  brief:{done:{},step:0},pred:{},pred2:{},sealed:false,
@@ -13,7 +14,7 @@ var DEFAULTS={
  mu:{mat:{},life:{},pets:{},free:1,cnt:{},days:{},buddy:null,sel:null,tab:'dex',news:[],qdone:0,frac:0,bb:0,bbk:{},base:{},met:{},noRare:0,f:'all'},
  auf:{stars:{},rounds:{},dest:{},board:{},bingo:{},sel:'pass'},
  wissen:{read:{},quiz:{},ok:{},seen:{},last:0},
- wes:{found:{},known:{},spot:{},cat:'gaudi',slot:null,loc:null},
+ wes:{found:{},known:{},spot:{},cat:'kunst',slot:null,loc:null},
  rek:{cat:'Höhe',a:null,b:null,n:0,right:0,streak:0,best:0},
  diary:{},mem:[],
  stadt:{done:{},order:{},skip:{},add:{},day:0,showX:true,zoom:1.6,osm:false},
@@ -45,7 +46,34 @@ function migrate(){
  if(S.v<5){ // shared items per ChatGPT policy: some ids became shared, one became personal
   var d5=S.pack.done||{},n5={};Object.keys(d5).forEach(function(k){var id=k.split('@')[0];if(k.indexOf('@')>0&&SHARED_PACK[id]){n5[id]=1}else if(k==='15'){n5['15@kind']=1}else n5[k]=1});S.pack.done=n5;S.v=5}
  if(S.v<6){if(S.names&&S.names.wesen==='Wunderwesen')S.names.wesen='Schatzsuche';S.v=6}
- if(S.v<7){S.v=7}}
+ if(S.v<7) S.v=7;
+ if(S.v<8){
+  if(S.trip.id==='t1' || S.trip.name==='Barcelona') migrateSpainTrip();
+  if(S.rek.rc==='barca') S.rek.rc='es';
+  if(S.wes.cat==='gaudi') S.wes.cat='kunst';
+  S.v=8;
+ }
+}
+function migrateSpainTrip() {
+ // Earlier releases stored the inactive trip separately. Preserve the old progress in backups.
+ S.tripSt = S.tripSt || {};
+ const spain = S.tripSt.t2 || {};
+ S.tripSt.t1 = {
+  trip:S.trip, st:{order:S.stadt.order, day:S.stadt.day, add:S.stadt.add, autoFor:S.stadt.autoFor},
+  pk:S.pack.done, bf:S.brief.done, pr:S.pred2, bd:S.auf.board
+ };
+ S.trip = deepMerge(SPAIN_TRIP, spain.trip);
+ const route = spain.st || {};
+ S.stadt.order = route.order || {};
+ S.stadt.day = route.day || 0;
+ S.stadt.add = route.add || {};
+ S.stadt.autoFor = route.autoFor || null;
+ S.pack.done = spain.pk || {};
+ S.brief = {done:spain.bf || {}, step:0};
+ S.pred2 = spain.pr || {};
+ S.auf.board = spain.bd || {};
+ S.mu.tgs = (S.mu.tgs || []).filter(function(id) { return STOPID[id]; });
+}
 /* Schutz: Fortschritt nie mit einem leeren/kleineren Stand überschreiben; tägliche Zweitkopie in IndexedDB */
 function prog(st){if(!st)return 0;var m=st.mu||{},n=0;try{n+=Object.keys(m.pets||{}).length*10+Object.keys(m.met||{}).length*3+Object.keys(st.earned||{}).length*3+Math.floor((m.xp||0)/10)+(st.mem||[]).length*2}catch(e){}return n}
 var ALLOW_DROP=false,STORE_OK=true;
@@ -132,7 +160,7 @@ function route(){var r=parseHash();closeSheet();cleanup();
  curWin=null;for(var i=0;i<WINDOWS.length;i++)if(WINDOWS[i].id===r.name)curWin=r.name;
  if(curWin&&winState(curWin)!=='open'){toast('Dieses Fenster ruht gerade. Frag Mama oder Papa.');location.hash='#/';return}
  var f=ROUTES[r.name]||ROUTES.home;var out=f(r.args);if(RAILED[ROUTES[r.name]?r.name:'home'])out=shell(ROUTES[r.name]?r.name:'home',out);$('#app').innerHTML='<div class="view">'+out+'</div>';window.scrollTo(0,0);
- var post=ROUTES['post:'+r.name];if(post)post(r.args)}
+ var post=ROUTES['post:'+r.name];if(post)post(r.args,true)}
 function rerender(){var y=window.scrollY,r=parseHash();var keep={};$$('[data-keep]').forEach(function(e){keep[e.getAttribute('data-keep')]=e.scrollTop});cleanup();
  var f=ROUTES[r.name]||ROUTES.home;var out=f(r.args);if(RAILED[ROUTES[r.name]?r.name:'home'])out=shell(ROUTES[r.name]?r.name:'home',out);$('#app').innerHTML='<div>'+out+'</div>';var post=ROUTES['post:'+r.name];if(post)post(r.args);window.scrollTo(0,y);
  $$('[data-keep]').forEach(function(e){var k=e.getAttribute('data-keep');if(keep[k]!=null)e.scrollTop=keep[k]})}
@@ -158,7 +186,12 @@ function initSW(){if(!('serviceWorker' in navigator))return;
   if(reg.waiting)UPD.waiting=reg.waiting;
   reg.update().catch(function(){});document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update().catch(function(){})});setInterval(function(){reg.update().catch(function(){})},600000);
   reg.addEventListener('updatefound',function(){var w=reg.installing;if(!w)return;w.addEventListener('statechange',function(){if(w.state==='installed'&&navigator.serviceWorker.controller){UPD.waiting=w;var b=$('#updstate');if(b)b.innerHTML=updHtml('ready')}})})}).catch(function(){});
- var reloading=false;navigator.serviceWorker.addEventListener('controllerchange',function(){if(reloading)return;reloading=true;location.reload()});
+ var controller=navigator.serviceWorker.controller,reloading=false;
+ navigator.serviceWorker.addEventListener('controllerchange',function(){
+  var active=navigator.serviceWorker.controller;
+  if(controller&&active&&active!==controller&&!reloading){reloading=true;location.reload()}
+  controller=active;
+ });
  if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(function(){})}}
 function updHtml(st,info){
  if(st==='ready')return '<p style="font-weight:800">Neue Version bereit'+(info&&info.version?' ('+esc(info.version)+')':'')+'.</p>'+notes(info)+'<p class="muted" style="font-size:15px;margin-bottom:8px">Alle Daten bleiben erhalten: Gepacktes, Tagebuch, Stempel, Schätze.</p><button class="b p" data-act="applyUpdate">Jetzt aktualisieren</button>';

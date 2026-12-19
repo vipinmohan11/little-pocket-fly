@@ -245,7 +245,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .catch .cbt{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;justify-content:center}
 .catch .cfig{animation:cpop .7s cubic-bezier(.2,1.4,.4,1) both}.catch .burst{animation:cglow 1.6s ease-out both}
 @keyframes cpop{0%{transform:scale(.3);opacity:0}100%{transform:none;opacity:1}}@keyframes cglow{0%{transform:scale(.4);opacity:0}60%{opacity:1}100%{transform:scale(1.1);opacity:.7}}
-/* v1.4.0: Seitenleiste + Heute / Flug / Barcelona */
+/* v1.4.0: Seitenleiste + Heute / Flug / Reise */
 .hubshell{display:flex;gap:16px;align-items:flex-start}.hubmain{flex:1;min-width:0}
 .rail{position:sticky;top:12px;height:calc(var(--vh) - 24px);margin:12px 0;width:92px;flex:none;background:#13324A;border-radius:26px;display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:6px}
 .rl{width:78px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0;border-radius:18px;color:#fff;opacity:.78}
@@ -309,7 +309,7 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bac
 .froute{display:flex;align-items:baseline;gap:12px;padding:6px 4px}.froute b{font-size:22px}
 .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .sgrid .sslot{background:#F7F5EF;border-radius:12px;padding:8px;flex-direction:column;text-align:center;gap:4px}.sgrid .sslot small{font-size:12px;line-height:1.2}.sgrid .sslot b{font-size:14.5px}
-/* Barcelona */
+/* Reise */
 .btile{padding:8px 12px;border-left:0}.btile .fic{width:34px;height:34px}.btile .ft b{font-size:16px}.btile .ft small{font-size:12.5px}
 .btile::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--ac)}
 .bgrid{align-content:start;align-items:start}.bmap{padding:4px;aspect-ratio:700/520;max-height:100%}

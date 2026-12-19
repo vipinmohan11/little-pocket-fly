@@ -1,1 +1,9 @@
-{"version": "1.10.0", "date": "2026-12-19", "notes": ["Neues Farbthema: Weihnachten (Tannengrün und Rot, Schneedorf mit Schneemann, fallender Schnee, Countdown bis Heiligabend und Silvester, Feuerwerk am 31.12. und 1.1., Schnee und Sterne beim Fangen). Es schaltet sich beim Wechsel auf die Spanien-Reise automatisch ein.", "Neue Reise: Mallorca, Valencia, Alicante (25.12. bis 1.1.) mit 8 Tagen, über 30 Orten, Fragen, Karte pro Tag und Stempeln. Wechseln: auf Start oben links tippen (⇄).", "Barcelona und Sitges bleiben unverändert. Freunde, Stempel und Tagebuch gelten für beide Reisen.", "Neues Farbthema: Halloween (dunkles Lila, Kürbis-Orange, Nacht-Szene mit Mond, Fledermäusen und Kürbissen)", "Ziele wählen: Tag 1 bis 6 und Sitges, oder nach Gebiet (Barcelona, Sitges); mehrere gleichzeitig", "Neu: Sitges mit 6 Orten (Strand, Kirche, Promenade, Altstadt, Cau Ferrat, Palau Maricel)", "Ziele wählen: mehrere Orte oder ganze Gebiete (Eixample, Altstadt, Gràcia …) gleichzeitig; die Karte zeigt das nächste Ziel", "Postkarte als Bild: wie eine echte Karte mit Briefmarke, Poststempel und Zettel mit deinem Text", "Neu: Postkarte aus deinem Tagebuch-Satz (Vorder- und Rückseite, als Bild speichern); lange Texte möglich"]}
+{
+  "version": "1.11.0",
+  "date": "2026-12-19",
+  "notes": [
+    "Heute zeigt, was vor, während und nach der Reise als Nächstes ansteht.",
+    "Farbensuche in Valencia: Himmel, Wasser und Blätter färben deine eigene Postkarte. Farbwahl und Bildexport funktionieren offline.",
+    "Mallorca, Valencia und Alicante sind jetzt die Reiseroute. Briefing und Vorhersagen passen zum Flug nach Palma."
+  ]
+}

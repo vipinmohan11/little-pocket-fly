@@ -53,7 +53,7 @@ var GOALS={
  forceClimb:function(s){return s.climb>3},forceLevel:function(s){return Math.abs(s.L-s.W)<5&&s.T>15},
  steerRight:function(s){return s.r>=15},steerUp:function(s){return s.p>=10},steerYawL:function(s){return s.y<=-15},
  engFull:function(s){return s.thr>=90},inAlt:function(s){return s.alt>=10},wxTrail:function(s){return s.alt>=8},
- cEast:function(s){return angDiff(s.h,90)<=10},cSouth:function(s){return angDiff(s.h,180)<=10},cBcn:function(s){return angDiff(s.h,BRG_BCN)<=8}};
+ cEast:function(s){return angDiff(s.h,90)<=10},cSouth:function(s){return angDiff(s.h,180)<=10},cPalma:function(s){return angDiff(s.h,BRG_PMI)<=8}};
 function angDiff(a,b){return Math.abs(((a-b+540)%360)-180)}
 
 /* ---------- shared drawings (nose to the right / up) ---------- */
@@ -227,7 +227,7 @@ SIMS.phases=function(st){var s={ph:0,play:false,t:0};
   $('#pbox').innerHTML=svgStage('0 0 810 420','<defs><linearGradient id="psk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7DB8DE"/><stop offset=".7" stop-color="#E6F2F7"/></linearGradient></defs><rect width="810" height="420" fill="url(#psk)"/>'+
   '<path d="M380,370 L420,300 L445,325 L475,270 L505,318 L530,292 L565,370 Z" fill="#B8C2C9"/><path d="M466,286 L475,270 L484,286 Z" fill="#fff"/><text x="472" y="395" text-anchor="middle" font-family="DM Mono" font-size="11" fill="#55677A">PYRENÄEN</text>'+
   '<rect y="360" width="810" height="60" fill="#CFE8C8"/><rect x="740" y="360" width="70" height="60" fill="#9ACDEB"/><rect x="60" y="356" width="130" height="8" rx="2" fill="#55677A"/><rect x="690" y="356" width="90" height="8" rx="2" fill="#55677A"/>'+
-  '<text x="30" y="395" font-family="Big Shoulders Display" font-weight="900" font-size="22" fill="#13324A">HAJ</text><text x="760" y="345" font-family="Big Shoulders Display" font-weight="900" font-size="22" fill="#13324A">BCN</text>'+
+  '<text x="30" y="395" font-family="Big Shoulders Display" font-weight="900" font-size="22" fill="#13324A">HAJ</text><text x="760" y="345" font-family="Big Shoulders Display" font-weight="900" font-size="22" fill="#13324A">PMI</text>'+
   [[120,60],[300,200],[620,70],[700,190]].map(function(c){return '<g transform="translate('+c[0]+' '+c[1]+')" opacity=".85"><ellipse rx="40" ry="12" fill="#fff"/><ellipse cx="-12" cy="-8" rx="18" ry="12" fill="#fff"/><ellipse cx="12" cy="-10" rx="20" ry="14" fill="#fff"/></g>'}).join('')+
   PHASES.map(function(q,k){var a=q[4][0],b=q[4][1],on=k===i;return '<g data-act="simHit" data-a="p'+k+'" style="cursor:pointer"><line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="transparent" stroke-width="34"/><line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+(on?'#FF6A52':'#13324A')+'" stroke-width="'+(on?8:3)+'" stroke-linecap="round" '+(on?'':'stroke-dasharray="6 7" opacity=".55"')+'/></g>'}).join('')+
   '<g transform="translate('+P[0]+' '+(P[1]-(gear?14:6))+') rotate('+P[2]+') scale(.28)">'+planeSide({gear:gear})+'</g>'+
@@ -259,16 +259,16 @@ SIMS.weather=function(st){var s={alt:2,z:''};
  return{get:function(){return s},set:function(o){if(o.alt!=null){s.alt=o.alt;setRange('wA',o.alt,'km')}if(o.z!=null)s.z=o.z==='trail'?'':o.z;draw()},hit:function(z){s.z=z;draw()}}};
 
 /* 8 · Kompass: rotate the plane, watch needle and compass card */
-var CITIES=[['Hannover',52.37,9.73],['Berlin',52.52,13.40],['Hamburg',53.55,9.99],['München',48.14,11.58],['Frankfurt',50.11,8.68],['Paris',48.86,2.35],['London',51.51,-0.13],['Amsterdam',52.37,4.90],['Madrid',40.42,-3.70],['Barcelona',41.39,2.17],['Rom',41.90,12.50],['Wien',48.21,16.37],['Zürich',47.38,8.54],['Lissabon',38.72,-9.14],['Kopenhagen',55.68,12.57],['Marseille',43.30,5.37],['Toulouse',43.60,1.44]];
+var CITIES=[['Hannover',52.37,9.73],['Berlin',52.52,13.40],['Hamburg',53.55,9.99],['München',48.14,11.58],['Frankfurt',50.11,8.68],['Paris',48.86,2.35],['London',51.51,-0.13],['Amsterdam',52.37,4.90],['Madrid',40.42,-3.70],['Palma',39.55,2.73],['Rom',41.90,12.50],['Wien',48.21,16.37],['Zürich',47.38,8.54],['Lissabon',38.72,-9.14],['Kopenhagen',55.68,12.57],['Marseille',43.30,5.37],['Toulouse',43.60,1.44]];
 function brg(a,b){var r=Math.PI/180,y=Math.sin((b[1]-a[1])*r)*Math.cos(b[0]*r),x=Math.cos(a[0]*r)*Math.sin(b[0]*r)-Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos((b[1]-a[1])*r);return(Math.atan2(y,x)/r+360)%360}
-var BRG_BCN=Math.round(brg([52.37,9.73],[41.39,2.17]));
+var BRG_PMI=Math.round(brg([52.37,9.73],[39.55,2.73]));
 var DIRS=['Norden','Nordosten','Osten','Südosten','Süden','Südwesten','Westen','Nordwesten'];
 SIMS.compass=function(st){var s={h:0};
  st.innerHTML='<div style="flex:1;min-height:0;position:relative" id="cbox"></div>'+ctlRow('<button class="b s" id="cl">⟲ 15°</button><button class="b s" id="cr">15° ⟳</button><span class="muted" style="font-size:15px">oder rechts am Kompass im Kreis ziehen</span><div class="sp"></div><b id="crd" style="font-size:18px"></b>');
- function MXc(lon){return 34+(lon+10)*14.4}function MYc(lat){return 44+(56.5-lat)*18.4}
+ function MXc(lon){return 34+(lon+10)*14.4}function MYc(lat){return 44+(56.5-lat)*17.6}
  var ha=CITIES[0],hx=MXc(ha[2]),hy=MYc(ha[1]),bc=CITIES[9];
  $('#cbox').innerHTML=svgStage('0 0 860 400','<rect x="10" y="10" width="440" height="380" rx="18" fill="#EAF3F7"/><text x="26" y="36" font-family="DM Mono" font-size="11" fill="#55677A">KARTE · NORDEN IST OBEN</text>'+
-  CITIES.map(function(c,k){var x=MXc(c[2]),y=MYc(c[1]);var hb=c[0]==='Barcelona';return '<circle '+(hb?'id="cbd" ':'')+'cx="'+x+'" cy="'+y+'" r="'+(k===0||hb?7:4)+'" fill="'+(hb?'#FF6A52':k===0?'#13324A':'#8796A3')+'"/><text x="'+(x+9)+'" y="'+(y+4)+'" font-family="Figtree" font-size="'+(k===0||hb?14:11)+'" font-weight="'+(k===0||hb?800:600)+'" fill="#13324A">'+c[0]+'</text>'}).join('')+
+  CITIES.map(function(c,k){var x=MXc(c[2]),y=MYc(c[1]);var hb=c[0]==='Palma';return '<circle '+(hb?'id="cbd" ':'')+'cx="'+x+'" cy="'+y+'" r="'+(k===0||hb?7:4)+'" fill="'+(hb?'#FF6A52':k===0?'#13324A':'#8796A3')+'"/><text x="'+(x+9)+'" y="'+(y+4)+'" font-family="Figtree" font-size="'+(k===0||hb?14:11)+'" font-weight="'+(k===0||hb?800:600)+'" fill="#13324A">'+c[0]+'</text>'}).join('')+
   '<circle id="cbr" cx="'+MXc(bc[2])+'" cy="'+MYc(bc[1])+'" r="16" fill="none" stroke="#2BA594" stroke-width="3" opacity="0"/>'+
   '<clipPath id="cclip"><rect x="10" y="10" width="440" height="380" rx="18"/></clipPath><line clip-path="url(#cclip)" id="cray" x1="'+hx+'" y1="'+hy+'" x2="'+hx+'" y2="'+(hy-420)+'" stroke="#2779A7" stroke-width="3" stroke-dasharray="6 7"/>'+
   '<g transform="translate('+hx+' '+hy+')"><g id="cpl" style="transition:transform .25s"><g transform="scale(.12)">'+planeTop()+'</g></g></g>'+
@@ -276,10 +276,10 @@ SIMS.compass=function(st){var s={h:0};
   '<g transform="translate(650 200)"><circle id="cdial" r="175" fill="#13324A" style="cursor:grab"/><g id="ccard" style="pointer-events:none"><circle r="160" fill="#FFFDF8"/>'+Array.apply(null,{length:72}).map(function(_,k){var a=k*5,l=a%30===0?18:a%10===0?11:6;return '<line x1="0" y1="-160" x2="0" y2="'+(-160+l)+'" stroke="#13324A" stroke-width="'+(a%30===0?3:1.5)+'" transform="rotate('+a+')"/>'}).join('')+
   [['N',0],['O',90],['S',180],['W',270]].map(function(d){return '<text transform="rotate('+d[1]+') translate(0 -115)" text-anchor="middle" font-family="Big Shoulders Display" font-weight="900" font-size="34" fill="'+(d[0]==='N'?'#FF6A52':'#13324A')+'" dy="12">'+d[0]+'</text>'}).join('')+
   [30,60,120,150,210,240,300,330].map(function(d){return '<text transform="rotate('+d+') translate(0 -125)" text-anchor="middle" font-family="DM Mono" font-size="12" fill="#55677A" dy="4">'+d+'</text>'}).join('')+
-  '<g transform="rotate('+BRG_BCN+')"><path d="M0,-160 L-8,-144 L8,-144 Z" fill="#2BA594"/></g></g><path d="M0,-172 L-10,-188 L10,-188 Z" fill="#ECD06F"/><g transform="scale(.22)" style="pointer-events:none">'+planeTop()+'</g><text y="200" text-anchor="middle" font-family="DM Mono" font-size="11" fill="#55677A">KOMPASS IM COCKPIT · GRÜN = BARCELONA</text></g>');
- function upd(){var h=s.h,ok=angDiff(h,BRG_BCN)<=8,rad=h*Math.PI/180;$('#ccard').setAttribute('transform','rotate('+(-h)+')');$('#cpl').style.transform='rotate('+h+'deg)';
+  '<g transform="rotate('+BRG_PMI+')"><path d="M0,-160 L-8,-144 L8,-144 Z" fill="#2BA594"/></g></g><path d="M0,-172 L-10,-188 L10,-188 Z" fill="#ECD06F"/><g transform="scale(.22)" style="pointer-events:none">'+planeTop()+'</g><text y="200" text-anchor="middle" font-family="DM Mono" font-size="11" fill="#55677A">KOMPASS IM COCKPIT · GRÜN = PALMA</text></g>');
+ function upd(){var h=s.h,ok=angDiff(h,BRG_PMI)<=8,rad=h*Math.PI/180;$('#ccard').setAttribute('transform','rotate('+(-h)+')');$('#cpl').style.transform='rotate('+h+'deg)';
   var r=$('#cray');r.setAttribute('x2',hx+Math.sin(rad)*420);r.setAttribute('y2',hy-Math.cos(rad)*420);r.setAttribute('stroke',ok?'#2BA594':'#2779A7');$('#cbr').setAttribute('opacity',ok?1:0);$('#cbd').setAttribute('fill',ok?'#2BA594':'#FF6A52');
-  $('#crd').innerHTML=Math.round(h)+'° · '+DIRS[Math.round(h/45)%8]+(ok?' <span style="color:#2BA594">→ Kurs auf Barcelona!</span>':'')}
+  $('#crd').innerHTML=Math.round(h)+'° · '+DIRS[Math.round(h/45)%8]+(ok?' <span style="color:#2BA594">→ Kurs auf Palma!</span>':'')}
  upd();
  var dial=$('#cdial'),sv=dial.ownerSVGElement,dragging=false,a0=0,h0=0;
  function ang(e){var r=sv.getBoundingClientRect(),sc=Math.min(r.width/860,r.height/400),ox=r.left+(r.width-860*sc)/2,oy=r.top+(r.height-400*sc)/2;return Math.atan2(e.clientX-(ox+650*sc),-(e.clientY-(oy+200*sc)))*180/Math.PI}
