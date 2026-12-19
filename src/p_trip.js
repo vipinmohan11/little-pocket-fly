@@ -1,0 +1,15 @@
+/* ===== v2.0: zweite Reise (Mallorca · Valencia · Alicante) und Reisewahl in "Reiseplan" ===== */
+CITY_MAL.forEach(function(d){d.stops.concat(d.extras).forEach(function(s){if(s.th)PTHEME[s.id]=s.th;if(s.q)PLACEQ[s.id]=s.q;PCITY[s.n]=d.city})});
+function tripPickHtml(){return '<div class="pn pad"><span class="lab">Reise wählen</span><div class="col" style="gap:8px;margin-top:8px">'+['t1','t2'].map(function(id){var t=TRIPS[id];
+ return '<button class="b'+(TRIP_ID===id?' p':'')+'" data-act="tripSwitch" data-a="'+id+'" style="justify-content:flex-start;height:auto;padding:10px 16px;text-align:left"><span><b>'+esc(t.name)+'</b><br><span style="font-size:14px">'+t.depart.split('-').reverse().join('.')+' bis '+t.back.split('-').reverse().join('.')+(TRIP_ID===id?' · aktiv':'')+'</span></span></button>'}).join('')+'</div><p class="muted" style="font-size:14px;margin-top:6px">Beim Wechsel bleiben Freunde, Stempel und Tagebuch. Packliste, Briefing und Tagesplan gehören zur Reise.</p></div>'}
+ACT.tripSwitch=function(id){if(!TRIPS[id]||TRIP_ID===id)return;
+ sheet('<h2 class="disp" style="font-size:28px">Reise wechseln?</h2><p class="muted" style="margin:8px 0 14px">Zu „'+esc(TRIPS[id].name)+'“ wechseln. Die App lädt neu. Nichts geht verloren.</p><div class="row"><button class="b p" data-act="tripSwitchGo" data-a="'+id+'">Wechseln</button><button class="b" data-act="closeSheet">Abbrechen</button></div>')};
+ACT.tripSwitchGo=function(id){var cur=TRIP_ID;S.tripSt=S.tripSt||{};
+ S.tripSt[cur]={trip:S.trip,st:{order:S.stadt.order,day:S.stadt.day,add:S.stadt.add,autoFor:S.stadt.autoFor},pk:S.pack.done,bf:S.brief.done,pr:S.pred2,bd:S.auf.board};
+ var n=S.tripSt[id]||null;
+ S.trip=n?n.trip:JSON.parse(JSON.stringify(TRIPS[id]));if(!S.trip.region)S.trip.region='EU';delete S.trip.city;delete S.trip.short;
+ S.stadt.order=n?n.st.order:{};S.stadt.day=n?n.st.day:0;S.stadt.add=n?n.st.add:{};S.stadt.autoFor=n?n.st.autoFor:null;
+ S.pack.done=n?n.pk:{};S.brief.done=n?n.bf:{};S.pred2=n?n.pr:{};S.auf.board=n?n.bd:{};
+ if(id==='t2'&&S.theme.c!=='weihnacht'){S.themePrev=S.theme.c;S.theme.c='weihnacht'}else if(id!=='t2'&&S.theme.c==='weihnacht'&&S.themePrev){S.theme.c=S.themePrev}
+ S.mu.tgs=[];save();closeSheet();location.hash='#/';location.reload()};
+ACT.tripPick=function(){sheet('<h2 class="disp" style="font-size:28px">Welche Reise?</h2><div class="col" style="gap:8px;margin:10px 0">'+['t1','t2'].map(function(id){var t=TRIPS[id];return '<button class="b'+(TRIP_ID===id?' p':'')+'" data-act="'+(TRIP_ID===id?'closeSheet':'tripSwitchGo')+'" data-a="'+id+'" style="justify-content:flex-start;height:auto;padding:10px 16px;text-align:left"><span><b>'+esc(t.name)+'</b><br><span style="font-size:14px">'+t.depart.split('-').reverse().join('.')+' bis '+t.back.split('-').reverse().join('.')+'</span></span></button>'}).join('')+'</div><p class="muted" style="font-size:14px">Freunde, Stempel und Tagebuch bleiben. Die App lädt neu.</p><button class="b" data-act="closeSheet" style="margin-top:8px">Abbrechen</button>')};

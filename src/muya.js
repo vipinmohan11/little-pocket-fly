@@ -177,7 +177,7 @@ ACT.catchTeam=function(id){S.mu.buddy=id;S.mu.sel=id;save();ACT.catchClose();toa
 ACT.catchDex=function(){var e=document.getElementById('catch');if(e)e.remove();CATCHQ=[];location.hash='#/freunde';rerender()};
 /* Ich bin hier: am Ort ankommen, Freund suchen */
 function dayStops(i){var c=CT(i);return c?stopsAct(c):[]}
-function curSlot(){var t=tripDayOf(today());return t>-1?t:Math.max(0,Math.min((S.stadt.day||0),5))}
+function curSlot(){var t=tripDayOf(today());return t>-1?t:Math.max(0,Math.min((S.stadt.day||0),CITY.length-1))}
 function nextStop(){var st=dayStops(curSlot());for(var i=0;i<st.length;i++)if(!S.mu.met[st[i].id])return st[i];return null}
 ACT.here=function(id){var stp=id?STOPID[id]:nextStop();
  if(!stp)return toast('Alle Orte von heute sind besucht. Super!');

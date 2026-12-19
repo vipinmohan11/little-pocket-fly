@@ -56,7 +56,7 @@ function mkStamp(id,cat,t,d,ic,c,n,of){var st={id:id,cat:cat,t:t,d:d,ic:ic,c:c,n
  mkStamp('r-10','rek','Schätz-Profi','10 Duelle richtig geschätzt',IC.star,Y,function(){return S.rek.right},10);
  mkStamp('r-streak','rek','Volltreffer-Serie','5 richtige Schätzungen am Stück',IC.check,C,function(){return S.rek.best},5);
  /* Tagebuch: one stamp per trip day */
- for(var i=0;i<6;i++)(function(i){mkStamp('tag-d'+i,'tag','Tag '+(i+1)+' erlebt','3 Erinnerungen an Tag '+(i+1),IC.heart,['#ECD06F','#49C5B6','#FF6A52','#B5D5FF','#B1EAC4','#FFB288'][i],function(){var d=tripDates()[i];return d?memsOn(d).length:0},3)})(i);
+ for(var i=0;i<Math.max(6,tripDates().length);i++)(function(i){mkStamp((TRIP_ID==='t2'?'tag2-d':'tag-d')+i,'tag','Tag '+(i+1)+' erlebt','3 Erinnerungen an Tag '+(i+1),IC.heart,['#ECD06F','#49C5B6','#FF6A52','#B5D5FF','#B1EAC4','#FFB288'][i%6],function(){var d=tripDates()[i];return d?memsOn(d).length:0},3)})(i);
  mkStamp('tag-10','tag','Geschichtenerzähler','10 Erinnerungen mit eigenem Satz',IC.book,B,function(){return S.mem.filter(function(m){return m.note}).length},10);
  /* Stadtplan: one stamp per city day */
  CITY.forEach(function(d,i){mkStamp('stadt-'+d.id,'stadt','Tag '+(i+1)+' erkundet',d.title,IC.walk,['#ECD06F','#49C5B6','#FF6A52','#B5D5FF','#B1EAC4','#FFB288'][i%6],function(){return d.stops.filter(function(s){return S.stadt.done[s.id]}).length},Math.ceil(d.stops.length*0.6))});

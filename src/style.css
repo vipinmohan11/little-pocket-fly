@@ -691,3 +691,19 @@ html[data-th=halloween] .b.p,html[data-th=halloween] .tabs a.on{background:#F26B
 html[data-th=halloween] .hhero .sky{width:100%!important;height:100%!important;max-height:none!important;opacity:1}
 html[data-th=halloween] [style*="#FFF5CC"]{background:#3A2762!important;color:#FFF3E6}
 html[data-th=halloween] .fcard small,html[data-th=halloween] .bpl small,html[data-th=halloween] .sslot small{color:var(--ink2)!important}
+
+/* v2.0 Weihnachten und Silvester */
+html[data-th=weihnacht]{--ac:#C8372D;--act:rgba(200,55,45,.22);--bg:#0E3B2C;--card:#16543E;--ink:#FFF6E0;--ink2:#CFE6D6;--ink3:#9CC4AC;--deep:#FFF6E0;--paper:#16543E;--cream:#0E3B2C;--line:rgba(255,255,255,.16);--soft:rgba(255,255,255,.08);--fill:#1E6A4E;--shadow:0 0 0 .5px rgba(255,255,255,.12);color-scheme:dark}
+html[data-th=weihnacht] body{background:#0E3B2C;color:#FFF6E0}
+html[data-th=weihnacht] .hhero{background:linear-gradient(180deg,#0B2A4A 0%,#1B4F7A 58%,#3F7FA8 100%)!important;border:0;position:relative;overflow:hidden}
+html[data-th=weihnacht] .hhero .lab,html[data-th=weihnacht] .hhero .hname,html[data-th=weihnacht] .hhero .hsub,html[data-th=weihnacht] .hhero .htease{color:#FFF6E0}
+html[data-th=weihnacht] .hhero .sky{width:100%!important;height:100%!important;max-height:none!important;opacity:1}
+html[data-th=weihnacht] .hbn{background:rgba(14,59,44,.85);color:#FFF6E0}
+html[data-th=weihnacht] .b.p,html[data-th=weihnacht] .tabs a.on{background:#C8372D;color:#fff}
+html[data-th=weihnacht] [style*="#FFF5CC"]{background:#1E6A4E!important;color:#FFF6E0}
+html[data-th=weihnacht] .fcard small,html[data-th=weihnacht] .bpl small,html[data-th=weihnacht] .sslot small{color:var(--ink2)!important}
+html[data-th=weihnacht] .hhero::after{content:"";position:absolute;inset:-100% 0 0 0;pointer-events:none;z-index:3;background-image:radial-gradient(3px 3px at 10% 20%,#fff 60%,transparent),radial-gradient(2px 2px at 30% 60%,#fff 60%,transparent),radial-gradient(3px 3px at 55% 35%,#fff 60%,transparent),radial-gradient(2px 2px at 75% 75%,#fff 60%,transparent),radial-gradient(3px 3px at 90% 15%,#fff 60%,transparent),radial-gradient(2px 2px at 45% 90%,#fff 60%,transparent);background-size:100% 50%;animation:snowf 9s linear infinite;opacity:.85}
+@keyframes snowf{from{transform:translateY(0)}to{transform:translateY(50%)}}
+.fwk{transform-box:fill-box;transform-origin:center;animation:fwb 2.4s ease-out infinite}.fwk:nth-of-type(2){animation-delay:.6s}.fwk:nth-of-type(3){animation-delay:1.2s}.fwk:nth-of-type(4){animation-delay:1.8s}
+@keyframes fwb{0%{transform:scale(.2);opacity:0}15%{opacity:1}100%{transform:scale(1.25);opacity:0}}
+@media (prefers-reduced-motion:reduce){html[data-th=weihnacht] .hhero::after,.fwk{animation:none}}

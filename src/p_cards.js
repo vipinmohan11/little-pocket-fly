@@ -66,7 +66,7 @@ function dpcCanvas(){var m=DPC.m,sc=dpcScene(m),W=1500,H=1060,cv=document.create
  /* Vorderseite mit Zettel */
  c.save();c.translate(cx,cy);c.rotate(-.012);c.shadowColor='rgba(40,25,10,.5)';c.shadowBlur=40;c.shadowOffsetY=16;c.fillStyle='#FFFDF6';c.fillRect(-CW/2,-CH/2,CW,CH);c.shadowColor='transparent';
  var M=26,PW=CW-2*M,PH=CH-2*M;c.drawImage(PC.render(sc||'sagrada',PW,PH),-CW/2+M,-CH/2+M,PW,PH);
- c.fillStyle='rgba(255,255,255,.96)';c.textAlign='left';c.font='800 78px Caveat,cursive';c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=12;c.fillText('Grüße aus Barcelona',-CW/2+70,-CH/2+120);c.font='700 30px Figtree,sans-serif';c.fillText((sc?pname(sc):S.trip.name).toUpperCase(),-CW/2+74,-CH/2+170);c.shadowBlur=0;c.shadowColor='transparent';
+ c.fillStyle='rgba(255,255,255,.96)';c.textAlign='left';c.font='800 78px Caveat,cursive';c.shadowColor='rgba(0,0,0,.45)';c.shadowBlur=12;c.fillText('Grüße aus '+(TRIP_ID==='t2'?'Spanien':'Barcelona')+'',-CW/2+70,-CH/2+120);c.font='700 30px Figtree,sans-serif';c.fillText((sc?pname(sc):S.trip.name).toUpperCase(),-CW/2+74,-CH/2+170);c.shadowBlur=0;c.shadowColor='transparent';
  /* Zettel */
  var wide=false,fs=60,lines,pw=PW*.5,pad=36,ph;function fit(wd){pw=wd;for(fs=64;fs>=22;fs-=2){c.font=fs+'px Caveat,cursive';lines=dpcWrap(c,m.note||'',pw-2*pad);ph=lines.length*fs*1.14+2*pad+(kn?fs*.9:0);if(ph<=PH*.62)return true}return false}
  if(!fit(PW*.5)&&!fit(PW*.66)){fit(PW*.9)}

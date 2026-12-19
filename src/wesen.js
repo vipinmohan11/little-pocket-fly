@@ -71,3 +71,5 @@ var WESEN=[
 ['placa','worte','Plaça','','„Plaça“ heißt Platz. Viele Orte im Stadtplan beginnen damit.','Wie viele „Plaça“ findest du im Stadtplan?','Was heißt „Plaça“?',['Platz','Pizza','Palast'],0],
 ['carrer','worte','Carrer','','„Carrer“ heißt Straße. Es steht auf jedem Straßenschild.','Lies ein Straßenschild.','Was heißt „Carrer“?',['Straße','Auto','Karre'],0]
 ].map(function(x){return{id:x[0],c:x[1],n:x[2],stop:x[3],txt:x[4],task:x[5],q:x[6],o:x[7],a:x[8]}});
+
+if(TRIP_ID==='t2')CITY_MAL.forEach(function(d){d.stops.concat(d.extras).forEach(function(s){if(!s.q)return;var c=s.th==='meer'?'meer':s.th==='essen'?'essen':s.th==='park'?'tiere':'legend';WESEN.push({id:'w_'+s.id,c:c,n:s.n,stop:s.id,txt:s.kid,task:'Geh hin, schau dich um und finde es.',q:s.q[0],o:s.q.slice(1),a:0})})});
