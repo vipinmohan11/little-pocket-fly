@@ -1057,6 +1057,267 @@ html body:has(.field-page) .topnav .tabs a.on {
   to { opacity:1; transform:scale(1); }
  }
 }
+
+/* Day-plan controls and the offline Plan B picker. */
+.stadt-layout {
+ display: grid;
+ grid-template-columns: minmax(0, 1fr) minmax(350px, 430px);
+ grid-template-areas: "map summary" "map route";
+ grid-template-rows: auto minmax(0, 1fr);
+ gap: 12px 16px;
+ min-height: 100%;
+ height: 100%;
+}
+.stadt-summary {
+ grid-area: summary;
+ min-width: 0;
+ padding: 14px 18px;
+}
+.stadt-summary h2 { font-size: 28px; margin: 4px 0; }
+.stadt-summary p { font-size: 15.5px; color: #d7e9ef; }
+.stadt-stats, .stadt-actions { gap: 6px; margin-top: 10px; }
+.stadt-stats span {
+ padding: 3px 8px;
+ border-radius: 20px;
+ background: #ffffff21;
+ color: #fff;
+ font-size: 13px;
+}
+.stadt-actions > .b {
+ min-height: 42px;
+ color: #fff;
+ background: #ffffff21;
+ border-color: #ffffff38;
+}
+.stadt-actions > .plan-b-trigger {
+ gap: 8px;
+ color: #123b48;
+ background: #ffdd89;
+ border-color: #ffdd89;
+}
+.stadt-actions button:focus-visible,
+.stadt-route-list button:focus-visible {
+ outline: 2px solid var(--field-focus);
+ outline-offset: 3px;
+}
+.plan-b-trigger svg { width: 21px; height: 21px; }
+
+.stadt-map {
+ grid-area: map;
+ position: relative;
+ overflow: hidden;
+ min-height: 230px;
+ background: #f3eee2;
+}
+.stadt-map > :is(#mapbox, iframe) {
+ position: absolute;
+ inset: 0;
+ border: 0;
+}
+.stadt-map > iframe { width: 100%; height: 100%; }
+#mapbox svg { display: block; max-width: none; }
+.stadt-map-tools {
+ position: absolute;
+ top: 10px;
+ left: 10px;
+ right: 52px;
+ z-index: 1;
+ display: flex;
+ gap: 5px;
+ flex-wrap: wrap;
+}
+.stadt-zoom {
+ position: absolute;
+ right: 10px;
+ top: 10px;
+ z-index: 1;
+ display: grid;
+ gap: 6px;
+}
+.stadt-map-pop {
+ position: absolute;
+ inset: auto 8px 8px;
+ z-index: 2;
+ background: var(--paper);
+ color: var(--ink);
+ border-radius: 16px;
+ border: 1px solid var(--line);
+ padding: 10px;
+ display: flex;
+ align-items: flex-start;
+ gap: 8px;
+ font-size: 14px;
+}
+.stadt-map-pop > div:first-child { flex: 1; min-width: 0; }
+.stadt-map-pop b { display: block; }
+.stadt-route {
+ grid-area: route;
+ display: flex;
+ flex-direction: column;
+ gap: 8px;
+ min-height: 0;
+ min-width: 0;
+}
+.stadt-colors { align-self: flex-start; }
+.stadt-route-list { min-height: 0; flex: 1; padding: 8px 12px; }
+.stadt-stop {
+ display: grid;
+ grid-template-columns: 39px minmax(0, 1fr) 40px;
+ align-items: start;
+ gap: 8px;
+ padding: 3px 0;
+}
+.stadt-stop-number {
+ display: grid;
+ place-items: center;
+ align-self: start;
+ width: 38px;
+ height: 38px;
+ margin-top: 6px;
+ border: 1px solid var(--line);
+ border-radius: 50%;
+ background: var(--fill);
+ color: var(--ink);
+ font-weight: 800;
+}
+.stadt-stop-number[aria-pressed="true"] { background: #b1eac4; color: #123b48; }
+.stadt-stop-skip {
+ width: 40px;
+ height: 40px;
+ margin-top: 5px;
+ display: grid;
+ place-items: center;
+ border: 1px solid var(--line);
+ border-radius: 12px;
+ color: var(--ink2);
+}
+.stadt-stop-skip svg { width: 17px; height: 17px; }
+.stadt-stop-name {
+ width: 100%;
+ min-height: 46px;
+ text-align: left;
+ display: grid;
+ place-content: center start;
+ gap: 1px;
+}
+.stadt-stop-name b { font-size: 17px; }
+.stadt-stop-name .lab { letter-spacing: .04em; }
+.stadt-leg {
+ margin: 0 0 0 47px;
+ font-size: 13px;
+ font-weight: 700;
+ color: var(--ink2);
+}
+.stadt-skipped {
+ margin-top: 12px;
+ border-top: 1px solid var(--line);
+ padding-top: 10px;
+}
+.stadt-skipped h3 { margin: 0 0 4px; font-size: 16px; }
+.stadt-skipped > div {
+ display: flex;
+ flex-wrap: wrap;
+ justify-content: space-between;
+ align-items: center;
+ gap: 5px 8px;
+ padding: 4px 0;
+}
+.stadt-skipped small { display: block; color: var(--ink2); }
+.stadt-empty, .stadt-external-routes { margin: 8px 0 4px; }
+
+.plan-b-dialog {
+ width: min(94vw, 490px);
+ max-height: min(86dvh, 690px);
+ overflow: auto;
+ overscroll-behavior: contain;
+ margin: auto;
+ padding: clamp(16px, 4vw, 25px);
+ color: var(--field-ink);
+ background: var(--field-paper);
+ border: 1px solid var(--field-rule);
+ border-radius: 24px;
+ box-shadow: 0 18px 55px #0e22243b;
+}
+.plan-b-dialog::backdrop { background: #11273792; }
+.plan-b-dialog :is(h2,h3,p) { margin: 0; }
+.plan-b-dialog p { color: var(--field-muted); }
+.plan-b-heading {
+ display: flex;
+ align-items: flex-start;
+ justify-content: space-between;
+ gap: 10px;
+ margin-bottom: 12px;
+}
+.plan-b-heading p {
+ color: var(--field-accent);
+ font-weight: 800;
+ font-size: 14px;
+}
+.plan-b-heading h2 {
+ font: 800 clamp(24px, 7vw, 32px)/1.07 Figtree, sans-serif;
+ letter-spacing: -.035em;
+ margin-top: 4px;
+}
+.plan-b-dialog :is(button:focus-visible, h2:focus-visible) {
+ outline: 2px solid var(--field-focus);
+ outline-offset: 3px;
+}
+.plan-b-close {
+ background: var(--field-paper);
+ border: 1px solid var(--field-rule);
+ border-radius: 50%;
+ width: 44px;
+ height: 44px;
+ font-size: 23px;
+ color: var(--field-muted);
+}
+.plan-b-list { display: grid; margin: 12px 0 4px; border-top: 1px solid var(--field-rule); }
+.plan-b-choice {
+ display: grid;
+ grid-template-columns: 38px minmax(0, 1fr) 18px;
+ align-items: center;
+ gap: 11px;
+ padding: 8px 3px;
+ min-height: 60px;
+ text-align: left;
+ border-bottom: 1px solid var(--field-rule);
+ color: var(--field-ink);
+}
+.plan-b-choice:hover { color: var(--field-accent); }
+.plan-b-choice b, .plan-b-choice small { display: block; }
+.plan-b-choice small { font-size: 14px; color: var(--field-muted); margin-top: 1px; }
+.plan-b-choice-icon {
+ display: grid;
+ place-items: center;
+ width: 36px;
+ height: 36px;
+ border-radius: 50%;
+ background: var(--field-selected);
+ color: var(--field-accent);
+}
+.plan-b-dialog svg { width: 19px; height: 19px; }
+.plan-b-back {
+ display: inline-flex;
+ align-items: center;
+ gap: 7px;
+ min-height: 44px;
+ color: var(--field-accent);
+ font-weight: 800;
+}
+.plan-b-skipped { margin-top: 16px; }
+.plan-b-skipped h3 { font-size: 16px; }
+
+@media (orientation: portrait), (max-width: 820px) {
+ .stadt-layout {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "summary" "map" "route";
+  grid-template-rows: auto clamp(240px, 39vh, 320px) auto;
+  height: auto;
+ }
+ .stadt-summary { padding: 12px 14px; }
+ .stadt-actions .plan-b-trigger { flex: 1 1 100%; }
+ .stadt-route-list { overflow: visible; }
+}
 </style></head><body><div id="app"></div><script>var PACK=[{"id":0,"name":"Dokumente","items":[{"id":1,"t":"Personalausweis","n":"","w":"alle","r":["DE","EU"]},{"id":2,"t":"Reisepass","n":"Gültigkeit prüfen","w":"alle","r":["EU","NonEU","IN","US","AF"]},{"id":3,"t":"Kinderreisepass","n":"","w":"kind","r":["EU","NonEU","IN","US","AF"]},{"id":4,"t":"Visum","n":"ESTA (USA), E-Visum","w":"alle","r":["NonEU","IN","US","AF"]},{"id":5,"t":"Flugtickets / Bordkarte","n":"Handy + Ausdruck","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":6,"t":"Hotel-Buchung","n":"","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":7,"t":"Zug- / Bustickets","n":"","w":"alle","r":["DE","EU"]},{"id":8,"t":"Führerschein + intern. Führerschein","n":"außerhalb der EU","w":"eltern","r":["EU","NonEU","IN","US","AF"]},{"id":9,"t":"Mietwagen-Gutschein","n":"","w":"eltern","r":["EU","NonEU","IN","US","AF"]},{"id":10,"t":"Reiseversicherung","n":"Krankheit im Ausland","w":"alle","r":["EU","NonEU","IN","US","AF"]},{"id":11,"t":"EHIC / Krankenkarte","n":"gilt in der EU","w":"alle","r":["DE","EU"]},{"id":12,"t":"Impfpass","n":"Gelbfieber usw.","w":"alle","r":["IN","AF"]},{"id":13,"t":"Bargeld, Landeswährung","n":"etwas vorher","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":14,"t":"Kreditkarte + EC-Karte","n":"","w":"eltern","r":["DE","EU","NonEU","IN","US","AF"]},{"id":15,"t":"Kopien aller Dokumente","n":"extra + Cloud","w":"alle","r":["EU","NonEU","IN","US","AF"]},{"id":16,"t":"Notfall-Kontakte","n":"","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":17,"t":"Botschaft: Adresse / Hotline","n":"","w":"alle","r":["NonEU","IN","US","AF"]},{"id":18,"t":"Geldbeutel","n":"","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]}]},{"id":1,"name":"Elektronik","items":[{"id":19,"t":"Handy","n":"","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":20,"t":"Ladegeräte","n":"alle Kabel","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":21,"t":"Powerbank","n":"nur Handgepäck","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":22,"t":"Reiseadapter","n":"UK / US / Indien","w":"alle","r":["NonEU","IN","US","AF"]},{"id":23,"t":"AirTags","n":"im Gepäck","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":24,"t":"Kopfhörer","n":"","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":25,"t":"Kamera + SD-Karten","n":"","w":"eltern","r":["DE","EU","NonEU","IN","US","AF"]},{"id":26,"t":"Gimbal / Stativ","n":"","w":"eltern","r":["DE","EU","NonEU","IN","US","AF"]},{"id":27,"t":"Tablet / Kindle","n":"für das Kind","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":28,"t":"eSIM / lokale SIM","n":"Roaming prüfen","w":"eltern","r":["EU","NonEU","IN","US","AF"]},{"id":29,"t":"Kabel-Organizer","n":"","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":30,"t":"Laptop (falls nötig)","n":"","w":"eltern","r":["DE","EU","NonEU","IN","US","AF"]},{"id":31,"t":"Speicherkarten-Leser","n":"","w":"eltern","r":["DE","EU","NonEU","IN","US","AF"]},{"id":32,"t":"Mehrfachsteckdose","n":"1 Adapter, viele Stecker","w":"eltern","r":["NonEU","IN","US","AF"]}]},{"id":2,"name":"Gesundheit","items":[{"id":33,"t":"Reiseapotheke","n":"","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":34,"t":"Eigene Medikamente","n":"+ Rezept-Kopie","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":35,"t":"Schmerz- / Fiebermittel","n":"","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":36,"t":"Pflaster","n":"fürs Kind!","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":37,"t":"Sonnencreme","n":"","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":38,"t":"Mückenspray","n":"","w":"alle","r":["NonEU","IN","AF"]},{"id":39,"t":"Desinfektion","n":"","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":40,"t":"Mittel gegen Reiseübelkeit","n":"Kind","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":41,"t":"Malaria-Vorsorge","n":"Arzt fragen","w":"alle","r":["IN","AF"]},{"id":42,"t":"Mittel gegen Durchfall","n":"","w":"alle","r":["NonEU","IN","AF"]},{"id":43,"t":"Elektrolyt-Salze (ORS)","n":"","w":"alle","r":["IN","AF"]},{"id":44,"t":"Brille / Kontaktlinsen","n":"Ersatz","w":"eltern","r":["DE","EU","NonEU","IN","US","AF"]},{"id":45,"t":"Thermometer","n":"Kind","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":46,"t":"Allergie-Mittel","n":"","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]}]},{"id":3,"name":"Kleidung","items":[{"id":47,"t":"Unterwäsche","n":"pro Tag","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":48,"t":"Socken","n":"","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":49,"t":"T-Shirts / Tops","n":"","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":50,"t":"Hosen","n":"","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":51,"t":"Pullover / Jacke","n":"Wetter prüfen","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":52,"t":"Regenjacke","n":"","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":53,"t":"Bequeme Laufschuhe","n":"viel zu Fuß!","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":54,"t":"Sandalen / Flip-Flops","n":"","w":"alle","r":["NonEU","IN","AF"]},{"id":55,"t":"Schlafanzug","n":"","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":56,"t":"Badekleidung","n":"","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":57,"t":"Sonnenhut / Kappe","n":"Kind","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":58,"t":"Sonnenbrille","n":"","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":59,"t":"Schal / Tuch (Tempel, Moschee)","n":"","w":"mama","r":["NonEU","IN","AF"]},{"id":60,"t":"Warme Schichten","n":"kaltes Reiseziel","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":61,"t":"Gürtel","n":"","w":"eltern","r":["DE","EU","NonEU","IN","US","AF"]},{"id":62,"t":"Leichte Jacke für Flugzeug","n":"Klimaanlage","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]}]},{"id":4,"name":"Hygiene","items":[{"id":63,"t":"Zahnbürste + Zahnpasta","n":"","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":64,"t":"Shampoo / Duschgel","n":"Reisegröße < 100 ml","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":65,"t":"Deo","n":"","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":66,"t":"Bürste / Kamm","n":"","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":67,"t":"Rasierer","n":"","w":"papa","r":["DE","EU","NonEU","IN","US","AF"]},{"id":68,"t":"Damenhygiene","n":"","w":"mama","r":["DE","EU","NonEU","IN","US","AF"]},{"id":69,"t":"Feuchttücher","n":"Kind","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":70,"t":"Lippenbalsam","n":"","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":71,"t":"Reisehandtuch","n":"","w":"alle","r":["NonEU","IN","US","AF"]},{"id":72,"t":"Nagelschere","n":"nur Koffer","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":73,"t":"Taschentücher","n":"","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":74,"t":"Wattestäbchen","n":"","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]}]},{"id":5,"name":"Kind","items":[{"id":75,"t":"Lieblingsspielzeug","n":"1–2 Sachen","w":"kind","r":["DE","EU","NonEU","IN","US","AF"]},{"id":76,"t":"Buch / Malsachen","n":"Flug, Zug","w":"kind","r":["DE","EU","NonEU","IN","US","AF"]},{"id":77,"t":"Snacks","n":"","w":"kind","r":["DE","EU","NonEU","IN","US","AF"]},{"id":78,"t":"Trinkflasche","n":"leer durch die Kontrolle","w":"kind","r":["DE","EU","NonEU","IN","US","AF"]},{"id":79,"t":"Kuscheltier","n":"","w":"kind","r":["DE","EU","NonEU","IN","US","AF"]},{"id":80,"t":"Wechselkleidung im Handgepäck","n":"","w":"kind","r":["DE","EU","NonEU","IN","US","AF"]},{"id":81,"t":"Kinder-Kopfhörer","n":"","w":"kind","r":["DE","EU","NonEU","IN","US","AF"]},{"id":82,"t":"Tablet mit Downloads","n":"Filme offline","w":"kind","r":["DE","EU","NonEU","IN","US","AF"]},{"id":83,"t":"Nackenkissen","n":"","w":"kind","r":["DE","EU","NonEU","IN","US","AF"]},{"id":84,"t":"Kleine Spiele / Karten","n":"","w":"kind","r":["DE","EU","NonEU","IN","US","AF"]}]},{"id":6,"name":"Taschen","items":[{"id":85,"t":"Tagesrucksack","n":"Stadttour","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":86,"t":"Trinkflasche zum Auffüllen","n":"","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":87,"t":"Reise-Snacks","n":"","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":88,"t":"Faltbare Einkaufstasche","n":"","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":89,"t":"Wäschebeutel","n":"schmutzige Kleidung","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":90,"t":"Schloss","n":"","w":"alle","r":["EU","NonEU","IN","US","AF"]},{"id":91,"t":"Stift","n":"Einreisekarte","w":"alle","r":["EU","NonEU","IN","US","AF"]},{"id":92,"t":"Regenschirm","n":"","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":93,"t":"Besteck / Dose","n":"","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":94,"t":"Zip-Beutel","n":"Flüssigkeiten, Snacks","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":95,"t":"Nähset / Sicherheitsnadeln","n":"","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":96,"t":"Reiseführer / Offline-Karten","n":"vorher laden","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":97,"t":"Brillenetui","n":"","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":98,"t":"Brustbeutel / Geldgurt","n":"","w":"alle","r":["NonEU","IN","US","AF"]}]},{"id":7,"name":"Wohnung","items":[{"id":99,"t":"Licht aus","n":"alle Zimmer","w":"haus","r":["DE","EU","NonEU","IN","US","AF"]},{"id":100,"t":"Mülleimer leeren","n":"auch Bio!","w":"haus","r":["DE","EU","NonEU","IN","US","AF"]},{"id":101,"t":"Müll rausbringen","n":"","w":"haus","r":["DE","EU","NonEU","IN","US","AF"]},{"id":102,"t":"Kühlschrank prüfen","n":"Verderbliches","w":"haus","r":["DE","EU","NonEU","IN","US","AF"]},{"id":103,"t":"Fenster zu","n":"","w":"haus","r":["DE","EU","NonEU","IN","US","AF"]},{"id":104,"t":"Türen abschließen","n":"","w":"haus","r":["DE","EU","NonEU","IN","US","AF"]},{"id":105,"t":"Heizung runter","n":"Winter","w":"haus","r":["DE","EU","NonEU","IN","US","AF"]},{"id":106,"t":"Geräte ausstecken","n":"Herd, Bügeleisen","w":"haus","r":["DE","EU","NonEU","IN","US","AF"]},{"id":107,"t":"Haupt-Wasserhahn zu","n":"","w":"haus","r":["DE","EU","NonEU","IN","US","AF"]},{"id":108,"t":"Spülmaschine leer / an","n":"","w":"haus","r":["DE","EU","NonEU","IN","US","AF"]},{"id":109,"t":"WLAN-Router an lassen","n":"für Kameras","w":"haus","r":["DE","EU","NonEU","IN","US","AF"]},{"id":110,"t":"Pflanzen gießen / Nachbarn fragen","n":"","w":"haus","r":["DE","EU","NonEU","IN","US","AF"]},{"id":111,"t":"Briefkasten","n":"Nachbarn fragen","w":"haus","r":["DE","EU","NonEU","IN","US","AF"]},{"id":112,"t":"Haustier versorgt","n":"falls nötig","w":"haus","r":["DE","EU","NonEU","IN","US","AF"]},{"id":113,"t":"Schlüssel / an Nachbarn","n":"","w":"haus","r":["DE","EU","NonEU","IN","US","AF"]},{"id":114,"t":"Handy vorher laden","n":"","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]},{"id":115,"t":"Taxi / Zug zum Flughafen bestätigen","n":"","w":"haus","r":["DE","EU","NonEU","IN","US","AF"]},{"id":116,"t":"Alarmanlage einschalten","n":"","w":"haus","r":["DE","EU","NonEU","IN","US","AF"]},{"id":117,"t":"Thermostat auf Abwesend","n":"","w":"haus","r":["DE","EU","NonEU","IN","US","AF"]},{"id":118,"t":"Letzter Rundgang","n":"Geldbeutel, Schlüssel, Pass","w":"alle","r":["DE","EU","NonEU","IN","US","AF"]}]}];
 /* --- content.js --- */
 /* ===== Kofferforscher content (German). Saved progress is keyed by id, so lists can grow in updates. ===== */
@@ -1241,6 +1502,7 @@ CITY.forEach(function(day, dayIndex) {
 });
 // Reise- und Ankunftstage enthalten Orte in zwei Städten.
 PCITY[STOPID.m_haj.n] = 'Hannover';
+PCITY[STOPID.m_vlcstat.n] = 'Valencia';
 var PLACE = STOPID;
 function pdisp(place) { return place.n; }
 function pname(id) { return STOPID[id] ? STOPID[id].n.replace(/\s*\(.*?\)/g, '') : ''; }
@@ -1474,7 +1736,7 @@ CITY.forEach(function(day) {
 
 /* --- core.js --- */
 /* ===== Kofferforscher core: state, migration, router, helpers, rewards, update ===== */
-var APP_VERSION='1.11.0';
+var APP_VERSION='1.12.0';
 var KEY='kofferforscher.v1';
 var DEFAULTS={
  theme:{c:'ozean',m:'hell'},
@@ -1492,7 +1754,7 @@ var DEFAULTS={
  wes:{found:{},known:{},spot:{},cat:'kunst',slot:null,loc:null},
  rek:{cat:'Höhe',a:null,b:null,n:0,right:0,streak:0,best:0},
  diary:{},mem:[],
- stadt:{done:{},order:{},skip:{},add:{},day:0,showX:true,zoom:1.6,osm:false},
+ stadt:{done:{},order:{},skip:{},add:{},routes:{},day:0,showX:true,zoom:1.6,osm:false},
  earned:{},seen:{}
 };
 var S;
@@ -1781,19 +2043,56 @@ var MB, MCF, MSC, MH;
 var MW = 1000;
 function MX(lng){return +((lng-MB.w)*MCF*MSC).toFixed(1)}function MY(lat){return +((MB.n-lat)*MSC).toFixed(1)}
 var ME=null,MSEL=null,MTAB='route';
-function fitMap(d){var all=d.stops.concat(d.extras),c=d.stops[d.stops.length-1],near=all.filter(function(p){return kmd(p,c)<40}),la=near.map(function(p){return p.lat}),lo=near.map(function(p){return p.lng}),pad=.004;
- var n=Math.max.apply(0,la)+pad,s=Math.min.apply(0,la)-pad,w=Math.min.apply(0,lo)-pad,e=Math.max.apply(0,lo)+pad,m=.012;
- if(n-s<m){var cy=(n+s)/2;n=cy+m/2;s=cy-m/2}if(e-w<m){var cx=(e+w)/2;e=cx+m/2;w=cx-m/2}
- MB={n:n,s:s,w:w,e:e};MCF=Math.cos((n+s)/2*Math.PI/180);MSC=MW/((e-w)*MCF);MH=Math.round((n-s)*MSC)}
-function mapSvg(d){var hl=d.stops.concat(S.stadt.showX?d.extras:[]);fitMap(d);
- var s='<svg viewBox="0 0 '+MW+' '+MH+'" style="width:'+(S.stadt.zoom*100)+'%;height:auto" role="img" aria-label="Karte"><rect width="'+MW+'" height="'+MH+'" fill="#F3EEE2"/>';
- s+='<g opacity=".5">';for(var gx=0;gx<MW;gx+=26)s+='<line x1="'+gx+'" y1="0" x2="'+gx+'" y2="'+MH+'" stroke="#E7E0D0" stroke-width="1"/>';s+='</g>';
- CITY.forEach(function(dd){dd.stops.concat(dd.extras).forEach(function(p){if(hl.indexOf(p)>-1)return;s+='<circle cx="'+MX(p.lng)+'" cy="'+MY(p.lat)+'" r="5" fill="#8796A3" opacity=".4"/>'})});
- s+='<polyline points="'+d.stops.map(function(p){return MX(p.lng)+','+MY(p.lat)}).join(' ')+'" fill="none" stroke="#2779A7" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round"/>';
- hl.forEach(function(p){var x=MX(p.lng),y=MY(p.lat),r=p.x?13:17,on=MSEL===p.id,dn=S.stadt.done[p.id];var fill=dn?'#49C5B6':p.x?'#ECD06F':p.k==='eat'?'#FFFDF8':'#13324A',tc=dn||p.x||p.k==='eat'?'#13324A':'#fff';
-  s+='<g data-act="mapSel" data-a="'+p.id+'" style="cursor:pointer"><circle cx="'+x+'" cy="'+y+'" r="'+(r+14)+'" fill="transparent"/>'+(on?'<circle cx="'+x+'" cy="'+y+'" r="'+(r+9)+'" fill="#FF6A52" opacity=".25"/>':'')+'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+(on?'#FF6A52':'#13324A')+'" stroke-width="'+(on?5:2.5)+'"/><text x="'+x+'" y="'+(y+5.5)+'" font-size="'+(p.x?13:16)+'" font-weight="800" text-anchor="middle" fill="'+tc+'" font-family="Figtree">'+(dn?'✓':p.x?'+':p.idx+1)+'</text></g>'});
- if(ME){var mx=MX(ME.lng),my=MY(ME.lat);s+='<circle cx="'+mx+'" cy="'+my+'" r="28" fill="#2779A7" opacity=".18"/><circle cx="'+mx+'" cy="'+my+'" r="11" fill="#2779A7" stroke="#fff" stroke-width="4"/>'}
- return s+'</svg>'}
+
+function mapAnchorPoints(day) {
+ const active = stopsAct(day);
+ // Keep the map usable when every stop has been moved or skipped.
+ return active.length ? active : CITY.find(item => item.id === day.id).stops;
+}
+function fitMap(day) {
+ const anchor = mapAnchorPoints(day);
+ const center = anchor[anchor.length - 1];
+ const point = STOPID[MSEL] || center;
+ const near = anchor.concat(day.extras, point).filter(place => kmd(place, point) < 40);
+ const latitudes = near.map(place => place.lat);
+ const longitudes = near.map(place => place.lng);
+ const padding = .004;
+ let n = Math.max(...latitudes) + padding, s = Math.min(...latitudes) - padding;
+ let w = Math.min(...longitudes) - padding, e = Math.max(...longitudes) + padding;
+ if (n-s < .012) { const mid=(n+s)/2; n=mid+.006; s=mid-.006; }
+ if (e-w < .012) { const mid=(e+w)/2; e=mid+.006; w=mid-.006; }
+ MB = {n,s,w,e};
+ MCF = Math.cos((n+s)/2 * Math.PI/180);
+ MSC = MW/((e-w)*MCF);
+ MH = Math.round((n-s)*MSC);
+}
+function mapSvg(day) {
+ const active = stopsAct(day);
+ const extras = S.stadt.showX ? day.extras.filter(place => !S.stadt.skip[place.id]) : [];
+ const visible = new Set(active.concat(extras).map(place => place.id));
+ fitMap(day);
+ let svg = `<svg viewBox="0 0 ${MW} ${MH}" style="width:${S.stadt.zoom*100}%;height:auto" role="img" aria-label="Karte"><rect width="${MW}" height="${MH}" fill="#F3EEE2"/>`;
+ for (let x=0; x<MW; x+=26) svg += `<path d="M${x} 0v${MH}" stroke="#E7E0D0" stroke-opacity=".5"/>`;
+ Object.values(STOPID).forEach(place => {
+  if (!visible.has(place.id) && !S.stadt.skip[place.id]) svg += `<circle cx="${MX(place.lng)}" cy="${MY(place.lat)}" r="5" fill="#8796A3" opacity=".4"/>`;
+ });
+ if (active.length > 1) svg += `<polyline points="${active.map(place => `${MX(place.lng)},${MY(place.lat)}`).join(' ')}" fill="none" stroke="#2779A7" stroke-width="5" stroke-dasharray="2 10" stroke-linecap="round"/>`;
+ active.concat(extras).forEach((place, index) => {
+  const x = MX(place.lng), y = MY(place.lat);
+  const extra = index >= active.length;
+  const radius = extra ? 13 : 17;
+  const selected = MSEL === place.id, done = S.stadt.done[place.id];
+  const fill = done ? '#49C5B6' : extra ? '#ECD06F' : place.k === 'eat' ? '#FFFDF8' : '#13324A';
+  const text = done || extra || place.k === 'eat' ? '#13324A' : '#fff';
+  svg += `<g data-act="mapSel" data-a="${place.id}" style="cursor:pointer">
+   <circle cx="${x}" cy="${y}" r="${radius+14}" fill="transparent"/>
+   ${selected ? `<circle cx="${x}" cy="${y}" r="${radius+9}" fill="#FF6A52" opacity=".25"/>` : ''}
+   <circle cx="${x}" cy="${y}" r="${radius}" fill="${fill}" stroke="${selected?'#FF6A52':'#13324A'}" stroke-width="${selected?5:2.5}"/>
+   <text x="${x}" y="${y+5.5}" font-size="${extra?13:16}" font-weight="800" text-anchor="middle" fill="${text}" font-family="Figtree">${done?'✓':extra?'+':index+1}</text></g>`;
+ });
+ if (ME) svg += `<circle cx="${MX(ME.lng)}" cy="${MY(ME.lat)}" r="28" fill="#2779A7" opacity=".18"/><circle cx="${MX(ME.lng)}" cy="${MY(ME.lat)}" r="11" fill="#2779A7" stroke="#fff" stroke-width="4"/>`;
+ return svg + '</svg>';
+}
 function kmd(a,b){var r=Math.PI/180,dl=(b.lat-a.lat)*r,dn=(b.lng-a.lng)*r;var x=Math.sin(dl/2)*Math.sin(dl/2)+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)*Math.sin(dn/2);return 12742*Math.asin(Math.sqrt(x))}
 function walkKm(a,b){return kmd(a,b)*1.3}
 function minsOf(k){return Math.max(1,Math.round(k/4.3*60))}
@@ -1801,40 +2100,163 @@ function fmtKm(k){return k<1?Math.round(k*100)*10+' m':fmt(k.toFixed(1))+' km'}
 function qn(n){return encodeURIComponent(n.replace(/\s*\(.*?\)/g,'')+', '+(PCITY[n]||'Spanien'))}
 function mapsUrl(n){return 'https://www.google.com/maps/search/?api=1&query='+qn(n)}
 function dirUrl(a,b){return 'https://www.google.com/maps/dir/?api=1&travelmode=walking&origin='+(a.n?qn(a.n):a.lat+','+a.lng)+'&destination='+qn(b.n)}
-function dayKm(d){var t=0;for(var i=1;i<d.stops.length;i++){if(!TRANSIT[d.id+':'+d.stops[i].id])t+=walkKm(d.stops[i-1],d.stops[i])}return t}
+function dayKm(d){var t=0;for(var i=1;i<d.stops.length;i++){if(!TRANSIT[d.id+':'+d.stops[i].id]){var distance=walkKm(d.stops[i-1],d.stops[i]);if(distance<=30)t+=distance}}return t}
 function routeLinks(d){var st=d.stops,parts=[],i=0;while(i<st.length-1){parts.push(st.slice(i,i+5));i+=4}
  return parts.map(function(seg,pi){var u='https://www.google.com/maps/dir/?api=1&travelmode=walking&origin='+qn(seg[0].n)+'&destination='+qn(seg[seg.length-1].n);var mid=seg.slice(1,-1);if(mid.length)u+='&waypoints='+mid.map(function(s){return qn(s.n)}).join('%7C');
  return '<a class="b s" href="'+u+'" target="_blank" rel="noopener">Route '+(pi+1)+'/'+parts.length+' ↗</a>'}).join('')}
 function cityOrd(i){var o=S.stadt.order;return o&&o[i]!=null?o[i]:i}
-function CT(i){var d=CITY[cityOrd(i)]||CITY[0],ex=(S.stadt.add&&S.stadt.add[d.id])||[];if(!ex.length)return d;var c=Object.assign({},d);c.stops=d.stops.concat(ex.map(function(id){return STOPID[id]}).filter(Boolean));c._extra=ex;return c}
-function stopsAct(d){return d.stops.filter(function(s){return !S.stadt.skip[s.id]})}
+
+function itineraryIds(day) {
+ const edited = S.stadt.routes[day.id];
+ const ids = Array.isArray(edited) ? edited : day.stops.map(stop => stop.id).concat(S.stadt.add[day.id] || []);
+ return Array.from(new Set(ids)).filter(id => Object.hasOwn(STOPID, id));
+}
+function CT(slot) {
+ const day = CITY[cityOrd(slot)] || CITY[0];
+ const ids = itineraryIds(day);
+ const stops = ids.map(id => {
+  const stop = STOPID[id];
+  return stop.day === CITY.indexOf(day) ? stop : {...stop, t:''};
+ });
+ const extras = day.extras.filter(place => !ids.includes(place.id) &&
+  !CITY.some(other => other !== day && itineraryIds(other).includes(place.id)));
+ return {...day, stops, extras};
+}
+function stopsAct(day) { return day.stops.filter(stop => !S.stadt.skip[stop.id]); }
+function stadtStopSlot(id, preferred) {
+ const slots = CITY.map((_, slot) => slot);
+ const matches = slot => CT(slot).stops.some(stop => stop.id === id);
+ if (preferred != null && matches(preferred)) return preferred;
+ const planned = slots.find(matches);
+ if (planned != null) return planned;
+ return slots.find(slot => CT(slot).extras.some(stop => stop.id === id));
+}
+function selectStadtPlace(id) {
+ const preferred = stadtDay();
+ const slot = stadtStopSlot(id, preferred);
+ if (slot == null) return false;
+ MSEL = id;
+ S.stadt.day = slot;
+ S.stadt.autoFor = today();
+ MTAB = CT(slot).stops.some(stop => stop.id === id) ? 'route' : 'mehr';
+ return true;
+}
 function stadtDay(){var td=tripDayOf(today());if(S.stadt.auto!==false&&td>-1&&td<CITY.length&&S.stadt.autoFor!==today()){S.stadt.day=td;S.stadt.autoFor=today()}return Math.min(CITY.length-1,Math.max(0,S.stadt.day))}
-ROUTES.stadt=function(){var di=stadtDay(),d=CT(di);
- var days=seg(CITY.map(function(x,i){return[String(i),'Tag '+(i+1)]}),String(di),'stadtDay');
- var done=stopsAct(d).filter(function(s){return S.stadt.done[s.id]}).length;
- var mapPanel=S.stadt.osm?osmFrame(d):'<div id="mapbox" class="scroll" style="position:absolute;inset:0;overflow:auto;border-radius:20px">'+mapSvg(d)+'</div>';
- var ctr='<div style="position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:8px;z-index:3">'+(S.stadt.osm?'':'<button class="ib" data-act="mapZoom" data-a="1" aria-label="Vergrößern">+</button><button class="ib" data-act="mapZoom" data-a="-1" aria-label="Verkleinern">−</button>')+'</div>'+
-  '<div style="position:absolute;left:12px;top:12px;display:flex;gap:8px;z-index:3;flex-wrap:wrap"><button class="chip'+(S.stadt.osm?'':' on')+'" data-act="mapOsm" data-a="0">Reisekarte</button><button class="chip'+(S.stadt.osm?' on':'')+'" data-act="mapOsm" data-a="1">Straßenkarte (WLAN)</button>'+(S.stadt.osm?'':'<button class="chip'+(S.stadt.showX?' on':'')+'" data-act="mapX">+ Extras</button><button class="chip" data-act="mapGps">'+ICON(IC.compass).replace('<svg','<svg width="16" height="16"')+'Ich bin hier</button>')+'</div>';
- var colorLink=d.id==='m4' ? '<a class="b s" href="#/farben">Farbensuche in Valencia</a>' : '';
- var pop=MSEL&&PLACE[MSEL]?selPop(PLACE[MSEL]):'';
- var tabs=seg([['route','Route'],['such','Suchliste'],['mehr','Mehr'],['tipps','Tipps']],MTAB,'stadtTab');
- var panel=MTAB==='such'?suchHtml(d):MTAB==='mehr'?mehrHtml(d):MTAB==='tipps'?tippsHtml():routeHtml(d);
- return screen(head('STADTPLAN · '+esc(S.trip.name).toUpperCase(),'Unsere Route','/',days),
- '<div style="display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:14px;height:100%">'+
- '<div class="pn" style="position:relative;overflow:hidden;background:#F3EEE2">'+mapPanel+ctr+pop+'</div>'+
- '<div class="col" style="min-height:0;gap:10px"><div class="dark" style="padding:14px 18px"><span class="lab">Tag '+(di+1)+' · '+esc(d.area)+'</span><h2 class="disp" style="font-size:28px;margin:4px 0">'+esc(d.title)+'</h2><p style="font-size:15.5px;color:#CFE0EA">'+esc(d.lede)+'</p><div class="wrap" style="margin-top:8px"><span class="tag" style="background:rgba(255,255,255,.14);color:#fff">'+fmt(dayKm(d).toFixed(1))+' km zu Fuß</span><span class="tag" style="background:rgba(255,255,255,.14);color:#fff">'+done+'/'+stopsAct(d).length+' besucht</span>'+(d.budget?'<span class="tag" style="background:rgba(255,255,255,.14);color:#fff">ca. '+esc(d.budget)+'</span>':'')+'</div><div class="wrap" style="margin-top:6px"><button class="b s" data-act="daySwap" style="height:30px;background:rgba(255,255,255,.14);color:#fff;border-color:transparent">Tag tauschen</button><button class="b s" data-act="stopAdd" style="height:30px;background:rgba(255,255,255,.14);color:#fff;border-color:transparent">Stopp hinzufügen</button></div></div>'+
- '<div>'+colorLink+tabs+'</div><div class="pn scroll" data-keep="stadtlist" style="flex:1;min-height:0;padding:8px 12px">'+panel+'</div></div></div>')};
-ROUTES['post:stadt']=function(){var box=$('#mapbox');if(!box)return;var d=CT(stadtDay());var pts=MSEL&&PLACE[MSEL]?[PLACE[MSEL]]:d.stops;var cx=0,cy=0;pts.forEach(function(p){cx+=MX(p.lng);cy+=MY(p.lat)});cx/=pts.length;cy/=pts.length;
- var w=box.clientWidth*S.stadt.zoom,h=w*MH/MW;box.scrollLeft=cx/MW*w-box.clientWidth/2;box.scrollTop=cy/MH*h-box.clientHeight/2;
- if(MSEL){var r=$('#st-'+MSEL);if(r)r.scrollIntoView({block:'nearest'})}};
-function osmFrame(d){var pts=MSEL&&PLACE[MSEL]?[PLACE[MSEL]]:d.stops;var la=pts.map(function(p){return p.lat}),lo=pts.map(function(p){return p.lng});var pad=MSEL?.004:.003;
- var bb=[Math.min.apply(0,lo)-pad,Math.min.apply(0,la)-pad,Math.max.apply(0,lo)+pad,Math.max.apply(0,la)+pad].map(function(x){return x.toFixed(4)}).join(',');var mk=MSEL&&PLACE[MSEL]?'&marker='+PLACE[MSEL].lat+','+PLACE[MSEL].lng:'';
- return navigator.onLine===false?'<div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:30px"><div><b>Keine Internetverbindung.</b><p class="muted">Die Straßenkarte braucht WLAN. Die Reisekarte funktioniert immer.</p></div></div>':'<iframe title="Straßenkarte" src="https://www.openstreetmap.org/export/embed.html?bbox='+bb+'&layer=mapnik'+mk+'" style="position:absolute;inset:0;width:100%;height:100%;border:0"></iframe>'}
-function selPop(p){var dn=S.stadt.done[p.id];var near=ME?' · '+minsOf(walkKm(ME,p))+' Min. zu Fuß von dir':'';
- return '<div style="position:absolute;left:12px;right:12px;bottom:12px;z-index:4;background:var(--paper);border-radius:18px;border:1.5px solid var(--line);padding:12px 14px;display:flex;gap:12px;align-items:center;animation:vin .25s"><div style="flex:1;min-width:0"><span class="lab">Tag '+(p.day+1)+' · '+(p.x?esc(p.cat):KIND[p.k]+' · '+esc(p.t))+near+'</span><b style="display:block;font-size:17px">'+esc(pdisp(p))+'</b><span style="font-size:16px">'+esc(p.kid)+'</span></div><div class="col" style="gap:6px"><button class="b s '+(dn?'t':'p')+'" data-act="stadtDone" data-a="'+p.id+'">'+(dn?'Besucht ✓':'Hier gewesen')+'</button><a class="b s" href="'+(ME?dirUrl(ME,p):mapsUrl(p.n))+'" target="_blank" rel="noopener">'+(ME?'Weg dorthin ↗':'Google Maps ↗')+'</a></div><button class="ib" data-act="mapSel" data-a="" aria-label="Schließen">×</button></div>'}
-function routeHtml(d){return d.stops.map(function(s,i){var tr=TRANSIT[d.id+':'+s.id];var leg=i>0?'<div class="lab" style="margin:0 0 0 46px;color:#2779A7;letter-spacing:.04em;text-transform:none">'+(tr?esc(tr):'zu Fuß '+minsOf(walkKm(d.stops[i-1],s))+' Min. · '+fmtKm(walkKm(d.stops[i-1],s)))+'</div>':'';
-  var dn=S.stadt.done[s.id],open=MSEL===s.id,sk=S.stadt.skip[s.id],ex=s.x||(d._extra&&d._extra.indexOf(s.id)>-1);
-  return leg+'<div id="st-'+s.id+'" style="display:flex;gap:10px;padding:6px 0;align-items:flex-start'+(sk?';opacity:.45':'')+'"><button data-act="stadtDone" data-a="'+s.id+'" aria-label="besucht" style="width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;background:'+(dn?'#49C5B6':s.k==='eat'?'#FFFDF8':'#13324A')+';color:'+(dn||s.k==='eat'?'#13324A':'#fff')+';border:2px solid #13324A">'+(dn?'✓':i+1)+'</button><div style="flex:1;min-width:0"><button data-act="mapSel" data-a="'+(open?'':s.id)+'" style="text-align:left;width:100%"><b style="font-size:18px;'+(open?'color:#FF6A52':'')+'">'+esc(pdisp(s))+'</b><span class="lab" style="display:block;letter-spacing:.05em">'+KIND[s.k]+' · '+esc(s.t||'Extra')+(sk?' · übersprungen':'')+'</span></button>'+(open?stopDetail(s):'')+'</div><button data-act="stopSkip" data-a="'+s.id+'" aria-label="'+(sk?'Wieder aufnehmen':'Überspringen')+'" title="'+(sk?'Wieder aufnehmen':'Überspringen')+'" style="width:40px;height:36px;flex:none;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:14px;font-weight:800;color:var(--ink2)">'+(sk?'↺':'∅')+'</button></div>'}).join('')+'<div class="wrap" style="margin:10px 0 4px">'+routeLinks(d)+'</div>'}
+
+ROUTES.stadt = function() {
+ const slot = stadtDay(), day = CT(slot);
+ const active = stopsAct(day);
+ const days = seg(CITY.map((_, i) => [String(i), 'Tag '+(i+1)]), String(slot), 'stadtDay');
+ const done = active.filter(stop => S.stadt.done[stop.id]).length;
+ const picked = day.stops.concat(day.extras).find(stop => stop.id === MSEL);
+ if (!picked) MSEL = null;
+ const useOnlineMap = S.stadt.osm && navigator.onLine;
+ const mapPanel = useOnlineMap ? osmFrame(day) : `<div id="mapbox" class="scroll">${mapSvg(day)}</div>`;
+ const colorLink = day.id === 'm4' || active.some(stop => VALENCIA_PROMPTS.some(prompt => prompt.id === stop.id));
+ const tabs = seg([['route','Route'], ['such','Suchliste'], ['mehr','Mehr'], ['tipps','Tipps']], MTAB, 'stadtTab');
+ const panel = MTAB === 'such' ? suchHtml(day) : MTAB === 'mehr' ? mehrHtml(day) : MTAB === 'tipps' ? tippsHtml() : routeHtml(day);
+ return screen(head('STADTPLAN · '+esc(S.trip.name).toUpperCase(), 'Unsere Route', '/', days), `
+  <div class="stadt-layout">
+   <section class="dark stadt-summary">
+    <span class="lab">Tag ${slot+1} · ${esc(day.area)}</span>
+    <h2 class="disp">${esc(day.title)}</h2>
+    <p>${esc(day.lede)}</p>
+    <div class="wrap stadt-stats">
+     <span>${fmt(dayKm({...day, stops:active}).toFixed(1))} km zu Fuß</span>
+     <span>${done} von ${active.length} besucht</span>
+    </div>
+    <div class="wrap stadt-actions">
+     <button class="b plan-b-trigger" data-act="planB">${fieldIcon(PLAN_B_ICONS.change)} Heute anders</button>
+     <button class="b s" data-act="daySwap">Tag tauschen</button>
+     <button class="b s" data-act="stopAdd">Stopp hinzufügen</button>
+    </div>
+   </section>
+   <div class="pn stadt-map">
+    ${mapPanel}
+    <div class="stadt-map-tools">
+     <button class="chip${useOnlineMap?'':' on'}" data-act="mapOsm" data-a="0">Reisekarte</button>
+     <button class="chip${useOnlineMap?' on':''}" data-act="mapOsm" data-a="1">Straßenkarte (WLAN)</button>
+     ${useOnlineMap?'':'<button class="chip" data-act="mapX">+ Extras</button>'}
+     <button class="chip" data-act="mapGps">Ich bin hier</button>
+    </div>
+    ${useOnlineMap?'':`<div class="stadt-zoom">
+     <button class="ib" data-act="mapZoom" data-a="1" aria-label="Vergrößern">+</button>
+     <button class="ib" data-act="mapZoom" data-a="-1" aria-label="Verkleinern">−</button>
+    </div>`}
+    ${picked ? selPop(picked, slot, !day.stops.some(stop => stop.id === picked.id)) : ''}
+   </div>
+   <div class="stadt-route">
+    ${colorLink ? '<a class="b s stadt-colors" href="#/farben">Farbensuche in Valencia</a>' : ''}
+    ${tabs}
+    <div class="pn scroll stadt-route-list" data-keep="stadtlist">${panel}</div>
+   </div>
+  </div>`);
+};
+ROUTES['post:stadt'] = function() {
+ const box = $('#mapbox');
+ if (!box) return;
+ const day = CT(stadtDay());
+ const points = MSEL && STOPID[MSEL] ? [STOPID[MSEL]] : mapAnchorPoints(day);
+ const center = points.reduce((sum, point) => [sum[0]+MX(point.lng),sum[1]+MY(point.lat)], [0,0]);
+ const width = box.clientWidth*S.stadt.zoom;
+ const height = width*MH/MW;
+ box.scrollLeft = center[0]/points.length/MW*width-box.clientWidth/2;
+ box.scrollTop = center[1]/points.length/MH*height-box.clientHeight/2;
+};
+function osmFrame(day) {
+ const points = STOPID[MSEL] ? [STOPID[MSEL]] : mapAnchorPoints(day);
+ const lat = points.map(point => point.lat), lng = points.map(point => point.lng);
+ const pad = .004;
+ const bbox = [Math.min(...lng)-pad, Math.min(...lat)-pad, Math.max(...lng)+pad, Math.max(...lat)+pad].join(',');
+ const marker = STOPID[MSEL] ? '&marker='+STOPID[MSEL].lat+','+STOPID[MSEL].lng : '';
+ return `<iframe title="Straßenkarte" src="https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik${marker}"></iframe>`;
+}
+function selPop(stop, slot, extra) {
+ const done = S.stadt.done[stop.id];
+ const skip = S.stadt.skip[stop.id];
+ const label = extra ? stop.cat : [KIND[stop.k], stop.t].filter(Boolean).join(' · ');
+ return `<div class="stadt-map-pop">
+  <div><span class="lab">Tag ${slot+1} · ${esc(label || KIND[stop.k])}</span>
+   <b>${esc(pdisp(stop))}</b><span>${esc(stop.kid)}</span></div>
+  <div class="col" style="gap:6px">
+   ${skip ? '<span class="lab">Ausgelassen</span>' : `<button class="b s ${done?'t':'p'}" data-act="stadtDone" data-a="${stop.id}">${done?'Besucht ✓':'Hier gewesen'}</button>`}
+   <a class="b s" href="${ME?dirUrl(ME,stop):mapsUrl(stop.n)}" target="_blank" rel="noopener">${ME?'Weg dorthin ↗':'Google Maps ↗'}</a>
+  </div>
+  <button class="ib" data-act="mapSel" data-a="" aria-label="Schließen">×</button>
+ </div>`;
+}
+function routeStop(stop, index) {
+ const done = S.stadt.done[stop.id];
+ const selected = MSEL === stop.id;
+ return `<div id="st-${stop.id}" class="stadt-stop">
+  <button class="stadt-stop-number" data-act="stadtDone" data-a="${stop.id}" aria-pressed="${!!done}" aria-label="Besucht: ${esc(pdisp(stop))}">${done?'✓':index+1}</button>
+  <div><button class="stadt-stop-name" data-act="mapSel" data-a="${selected?'':stop.id}">
+   <b>${esc(pdisp(stop))}</b><span class="lab">${KIND[stop.k]}${stop.t?' · '+esc(stop.t):''}</span>
+  </button>${selected?stopDetail(stop):''}</div>
+  <button class="stadt-stop-skip" data-act="stopSkip" data-a="${stop.id}" aria-label="${esc(pdisp(stop))} auslassen" title="Stopp auslassen">${fieldIcon(PLAN_B_ICONS.skip)}</button>
+ </div>`;
+}
+function routeHtml(day) {
+ const active = stopsAct(day);
+ const skipped = day.stops.filter(stop => S.stadt.skip[stop.id]);
+ const route = active.map((stop, index) => {
+  const previous = active[index-1];
+  const leg = previous ? legText(day, previous, stop) : '';
+  return (leg ? `<div class="stadt-leg">${esc(leg)}</div>` : '') + routeStop(stop, index);
+ }).join('');
+ const skippedList = skipped.length ? `<section class="stadt-skipped"><h3>Ausgelassen</h3>${skipped.map(stop =>
+  `<div><span><b>${esc(pdisp(stop))}</b>${S.stadt.done[stop.id] || S.mu.met[stop.id] ? '<small>Schon besucht</small>' : ''}</span>
+   <button class="b s" data-act="stopSkip" data-a="${stop.id}" aria-label="${esc(pdisp(stop))} wieder aufnehmen">Wieder aufnehmen</button></div>`
+ ).join('')}</section>` : '';
+ return (route || '<p class="stadt-empty">Keine Stopps eingeplant.</p>') + skippedList +
+  `<div class="wrap stadt-external-routes">${routeLinks({...day, stops:active})}</div>`;
+}
+function legText(day, previous, stop) {
+ const travel = TRANSIT[day.id+':'+stop.id];
+ if (travel) return travel;
+ const distance = walkKm(previous, stop);
+ return distance > 30 ? 'Weiterfahrt einplanen' : `zu Fuß ${minsOf(distance)} Min. · ${fmtKm(distance)}`;
+}
 function stopDetail(s){return '<div style="margin-top:6px;font-size:16px"><div style="background:var(--sand);border-radius:12px;padding:8px 10px;font-weight:700">'+esc(s.kid)+'</div><details style="margin-top:6px"><summary class="lab" style="cursor:pointer;padding:4px 0">Info für Eltern (Englisch)</summary><p style="margin:4px 0">'+esc(s.why)+'</p><p class="muted"><b>Preis:</b> '+esc(s.c)+(s.h?' · <b>Zeiten:</b> '+esc(s.h):'')+'</p>'+(s.tip?'<p class="muted"><b>Tip:</b> '+esc(s.tip)+'</p>':'')+'</details></div>'}
 function suchHtml(d){var n=d.spot.filter(function(_,i){return S.wes.spot[d.id+'-'+i]}).length;return '<div class="row" style="padding:6px 4px"><b>Such-Liste von Tag '+(stadtDay()+1)+'</b><div class="sp"></div><span class="lab">'+n+'/'+d.spot.length+'</span></div>'+d.spot.map(function(s,i){var k=d.id+'-'+i,on=S.wes.spot[k];return '<button class="ck'+(on?' on':'')+'" data-act="spotTick" data-a="'+k+'"><span class="bx">'+(on?CHECK:'')+'</span><span class="tx">'+esc(s)+'</span></button>'}).join('')+'<p class="muted" style="font-size:15px;margin:10px 4px">Alles gefunden? Das gibt einen Stempel im Reisepass.</p>'}
 function mehrHtml(d){return '<div class="lab" style="padding:6px 4px">Wenn noch Zeit ist</div>'+d.extras.map(function(s){var open=MSEL===s.id;return '<div id="st-'+s.id+'" style="padding:6px 4px;border-top:1px solid var(--line)"><button data-act="mapSel" data-a="'+(open?'':s.id)+'" style="text-align:left;width:100%"><span class="tag" style="background:#ECD06F">'+esc(s.cat)+'</span> <b>'+esc(pdisp(s))+'</b></button>'+(open?stopDetail(s):'')+'</div>'}).join('')+
@@ -1842,26 +2264,228 @@ function mehrHtml(d){return '<div class="lab" style="padding:6px 4px">Wenn noch 
 function tippsHtml(){return STADT_TIPS.map(function(t,i){return '<details'+(i===0?' open':'')+' style="border-top:1px solid var(--line);padding:8px 4px"><summary style="font-weight:800;cursor:pointer">'+t[0]+'</summary><div style="font-size:16px">'+t[1]+'</div></details>'}).join('')+'<p class="muted" style="font-size:14px;margin:8px 4px">Preise und Zeiten Oktober 2026. Nur auf offiziellen Seiten buchen.</p>'}
 ACT.stadtDay=function(i){S.stadt.day=+i;S.stadt.autoFor=today();MSEL=null;save();rerender();ROUTES['post:stadt']()};
 ACT.stadtTab=function(t){MTAB=t;rerender()};
-ACT.mapSel=function(id){MSEL=id||null;if(id&&MTAB!=='route'&&MTAB!=='mehr')MTAB=PLACE[id]&&PLACE[id].x?'mehr':'route';if(id&&PLACE[id]&&PLACE[id].day!==S.stadt.day){S.stadt.day=PLACE[id].day;S.stadt.autoFor=today()}rerender();if(id)ROUTES['post:stadt']()};
+
+ACT.mapSel = function(id) {
+ if (id) { if (!selectStadtPlace(id)) return; }
+ else MSEL = null;
+ rerender();
+};
 ACT.mapZoom=function(z){var box=$('#mapbox');var fx=box?(box.scrollLeft+box.clientWidth/2)/box.scrollWidth:.5,fy=box?(box.scrollTop+box.clientHeight/2)/box.scrollHeight:.5;
  S.stadt.zoom=Math.max(1,Math.min(4,S.stadt.zoom*(+z>0?1.35:1/1.35)));save();rerender();box=$('#mapbox');if(box){box.scrollLeft=fx*box.scrollWidth-box.clientWidth/2;box.scrollTop=fy*box.scrollHeight-box.clientHeight/2}};
 ACT.mapX=function(){S.stadt.showX=!S.stadt.showX;save();rerender()};
 ACT.mapOsm=function(v){S.stadt.osm=v==='1';save();rerender();ROUTES['post:stadt']()};
 ACT.stadtDone=function(id){S.stadt.done[id]=!S.stadt.done[id];if(!S.stadt.done[id])delete S.stadt.done[id];else{ev('stop',1,id);toast(S.names.mascot+' hakt '+pname(id)+' ab.')}save();rerender()};
 ACT.spotTick=function(k){S.wes.spot[k]=!S.wes.spot[k];if(!S.wes.spot[k])delete S.wes.spot[k];save();rerender()};
-ACT.mapGps=function(){if(!navigator.geolocation){toast('GPS ist hier nicht verfügbar.');return}toast('Suche deinen Standort …');
- navigator.geolocation.getCurrentPosition(function(p){var g={lat:p.coords.latitude,lng:p.coords.longitude};if(!CITY.some(function(c){return c.stops.concat(c.extras).some(function(p){return kmd(g,p)<25})})){toast('Du bist noch nicht am Reiseziel.');return}ME=g;
-  var all=[];CITY.forEach(function(d){all=all.concat(d.stops,d.extras)});all.sort(function(a,b){return walkKm(g,a)-walkKm(g,b)});MSEL=all[0].id;S.stadt.day=all[0].day;S.stadt.autoFor=today();rerender();ROUTES['post:stadt']();toast('Am nächsten: '+pname(all[0].id))},
-  function(){toast('Standort nicht gefunden. GPS erlauben?')},{enableHighAccuracy:true,timeout:10000,maximumAge:60000})};
 
-ACT.stopSkip=function(id){if(S.stadt.skip[id])delete S.stadt.skip[id];else S.stadt.skip[id]=1;save();rerender();ROUTES['post:stadt']()};
+ACT.mapGps = function() {
+ if (!navigator.geolocation) { toast('GPS ist hier nicht verfügbar.'); return; }
+ toast('Suche deinen Standort …');
+ navigator.geolocation.getCurrentPosition(function(position) {
+  const current = {lat:position.coords.latitude,lng:position.coords.longitude};
+  const nearby = CITY.flatMap((_, slot) => {
+   const day = CT(slot);
+   return stopsAct(day).concat(day.extras.filter(stop => !S.stadt.skip[stop.id]));
+  }).filter(stop => kmd(current, stop) < 25);
+  nearby.sort((a,b) => kmd(current,a) - kmd(current,b));
+  if (!nearby.length) { toast('Kein eingeplanter Ort ist in der Nähe.'); return; }
+  ME = current;
+  selectStadtPlace(nearby[0].id);
+  rerender();
+ }, function() { toast('Standort nicht gefunden. GPS erlauben?'); },
+ {enableHighAccuracy:true,timeout:10000,maximumAge:60000});
+};
+ACT.stopSkip = function(id) { ACT.planBToggle(id); };
 ACT.daySwap=function(){var di=stadtDay();sheet('<h2 class="disp" style="font-size:30px">Tag tauschen</h2><p class="muted" style="margin:6px 0 12px">Tag '+(di+1)+' mit einem anderen Tag tauschen. Nichts geht verloren, abgehakte Orte bleiben abgehakt.</p><div class="col" style="gap:6px">'+CITY.map(function(_,i){if(i===di)return '';var c=CITY[cityOrd(i)];return '<button class="b" data-act="daySwapGo" data-a="'+i+'" style="justify-content:flex-start;height:auto;padding:10px 16px;text-align:left;border-radius:16px"><span><b>Tag '+(i+1)+'</b> · '+esc(c.title)+'</span></button>'}).join('')+'</div><button class="b" data-act="closeSheetGo" style="margin-top:10px;width:100%">Abbrechen</button>')};
 ACT.daySwapGo=function(j){var di=stadtDay(),a=cityOrd(di),b=cityOrd(+j);S.stadt.order[di]=b;S.stadt.order[+j]=a;MSEL=null;save();closeSheet();rerender();ROUTES['post:stadt']();toast('Tag '+(di+1)+' und Tag '+(+j+1)+' getauscht.')};
 ACT.stopAdd=function(){var di=stadtDay(),d=CT(di),have={};d.stops.forEach(function(s){have[s.id]=1});
  var h='<h2 class="disp" style="font-size:30px">Stopp hinzufügen</h2><p class="muted" style="margin:6px 0 10px">Ein Ort aus einem anderen Tag oder aus „Wenn noch Zeit ist“ kommt an das Ende von Tag '+(di+1)+'.</p><div style="max-height:52vh;overflow:auto" class="col" data-keep="addl">';
  CITY.forEach(function(c,i){var items=c.stops.concat(c.extras).filter(function(s){return !have[s.id]});if(!items.length)return;h+='<span class="lab" style="margin-top:6px">'+esc(i===cityOrd(di)?'Wenn noch Zeit ist':c.title)+'</span>'+items.map(function(s){return '<button class="b" data-act="stopAddGo" data-a="'+s.id+'" style="justify-content:flex-start;height:auto;padding:8px 14px;text-align:left;border-radius:14px"><span><b>'+esc(pdisp(s))+'</b> <span class="muted" style="font-size:14px">'+KIND[s.k]+'</span></span></button>'}).join('')});
  sheet(h+'</div><button class="b" data-act="closeSheetGo" style="margin-top:10px;width:100%">Schließen</button>')};
-ACT.stopAddGo=function(id){var di=stadtDay(),c=CITY[cityOrd(di)];S.stadt.add[c.id]=(S.stadt.add[c.id]||[]).concat([id]);save();closeSheet();rerender();ROUTES['post:stadt']();toast(pdisp(STOPID[id])+' ist jetzt dabei.')};
+
+ACT.stopAddGo = function(id) {
+ const day = CT(stadtDay());
+ if (!Object.hasOwn(STOPID,id) || day.stops.some(stop => stop.id === id)) return;
+ S.stadt.routes[day.id] = day.stops.map(stop => stop.id).concat(id);
+ planBFinish(pdisp(STOPID[id])+' ist jetzt dabei.');
+};
+
+/* --- p_plan_b.js --- */
+/* Offline route editing. Only the itinerary and its skip flags are changed here. */
+const INDOOR_STOPS = {
+ m_seu: 'Kathedrale von innen',
+ m_almud: 'Palast von innen',
+ m_olivar: 'Überdachte Markthalle',
+ m_baluard: 'Kunstausstellung',
+ m_mercat: 'Überdachte Markthalle',
+ m_llotja: 'Historische Seidenbörse',
+ m_cath: 'Kathedrale von innen',
+ m_hemis: 'Planetarium und Kino',
+ m_ciencias: 'Ausstellung zum Anfassen',
+ m_ocean: 'Aquarien und Unterwassertunnel',
+ m_nicolau: 'Kathedrale von innen',
+ m_mercatal: 'Überdachte Markthalle',
+ m_marq: 'Archäologische Ausstellung',
+ m_rathaus_h: 'Rathaus von innen'
+};
+const PLAN_B_ICONS = {
+ change: 'M4 7h13m-4-4 4 4-4 4M20 17H7m4-4-4 4 4 4',
+ indoors: 'M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6',
+ skip: 'M5 12h14',
+ restore: 'M4 11a8 8 0 1 1 2 6M4 5v6h6'
+};
+
+function planBDialog(title, subtitle, content, back='', backId='') {
+ let dialog = $('.plan-b-dialog');
+ const isNew = !dialog;
+ if (isNew) {
+  dialog = document.createElement('dialog');
+  dialog.className = 'plan-b-dialog';
+  dialog.setAttribute('aria-labelledby', 'plan-b-title');
+  dialog.addEventListener('close', () => dialog.remove(), {once:true});
+  document.body.append(dialog);
+  CLEAN.push(() => {
+   if (dialog.open) dialog.close();
+   dialog.remove();
+  });
+ }
+ dialog.innerHTML = `
+  <header class="plan-b-heading">
+   <div><p>${esc(subtitle)}</p><h2 id="plan-b-title" tabindex="-1">${esc(title)}</h2></div>
+   <form method="dialog"><button class="plan-b-close" aria-label="Schließen">×</button></form>
+  </header>
+  ${content}
+  ${back ? `<button class="plan-b-back" data-act="${back}" data-a="${esc(backId)}">${fieldIcon(FARBE_ICONS.back)} Zurück</button>` : ''}`;
+ if (isNew) dialog.showModal();
+ $('#plan-b-title', dialog).focus();
+}
+function planBChoice(action, value, label, detail, icon=IC.map) {
+ return `<button type="button" class="plan-b-choice" data-act="${action}" data-a="${esc(value)}">
+  <span class="plan-b-choice-icon">${fieldIcon(icon)}</span>
+  <span><b>${esc(label)}</b>${detail ? `<small>${esc(detail)}</small>` : ''}</span>
+  ${fieldIcon(FARBE_ICONS.chevron)}
+ </button>`;
+}
+function planBList(items) {
+ return `<div class="plan-b-list">${items.join('')}</div>`;
+}
+function planBStop(id) {
+ return CT(stadtDay()).stops.find(stop => stop.id === id);
+}
+function planBSlotsWith(id, except) {
+ return CITY.map((_, slot) => slot).filter(slot => slot !== except && CT(slot).stops.some(stop => stop.id === id));
+}
+function planBIndoorCandidates(stop, slot) {
+ const scheduled = new Set(CT(slot).stops.map(place => place.id));
+ return Object.keys(INDOOR_STOPS)
+  .map(id => STOPID[id])
+  .filter(place => PCITY[place.n] === PCITY[stop.n] && !scheduled.has(place.id))
+  .sort((a, b) => kmd(stop, a) - kmd(stop, b));
+}
+
+ACT.planB = function() {
+ const slot = stadtDay();
+ const day = CT(slot);
+ const active = stopsAct(day).map(stop => planBChoice(
+  'planBOptions', stop.id, pname(stop.id),
+  S.stadt.done[stop.id] || S.mu.met[stop.id] ? 'Schon besucht' : stop.t || KIND[stop.k]
+ ));
+ const skipped = day.stops.filter(stop => S.stadt.skip[stop.id]).map(stop => planBChoice(
+  'planBToggle', stop.id, pname(stop.id), 'Wieder aufnehmen', PLAN_B_ICONS.restore
+ ));
+ planBDialog('Heute anders', `Tag ${slot+1} · ${day.city}`,
+  active.length ? '<p>Welchen Stopp möchtest du ändern?</p>' + planBList(active) : '<p>Für diesen Tag sind keine Stopps mehr eingeplant.</p>');
+ if (skipped.length) {
+  const section = document.createElement('section');
+  section.className = 'plan-b-skipped';
+  section.innerHTML = '<h3>Ausgelassen</h3>' + planBList(skipped);
+  $('.plan-b-dialog').append(section);
+ }
+};
+ACT.planBOptions = function(id) {
+ const stop = planBStop(id);
+ if (!stop || S.stadt.skip[id]) return ACT.planB();
+ planBDialog(pname(id), 'Stopp ändern', planBList([
+  planBChoice('planBIndoor', id, 'Drinnen weitermachen', 'Einen Ersatz in der Nähe wählen', PLAN_B_ICONS.indoors),
+  planBChoice('planBMove', id, 'Auf einen anderen Tag legen', 'Am Ende des anderen Tages einplanen', IC.flag),
+  planBChoice('planBToggle', id, 'Stopp auslassen', 'Du kannst ihn später wieder aufnehmen', PLAN_B_ICONS.skip)
+ ]), 'planB');
+};
+ACT.planBIndoor = function(id) {
+ const slot = stadtDay();
+ const stop = planBStop(id);
+ if (!stop || S.stadt.skip[id]) return ACT.planB();
+ const options = planBIndoorCandidates(stop, slot).map(place => {
+  const days = planBSlotsWith(place.id, slot).map(index => index+1);
+  const from = days.length ? ` · Von Tag ${days.join(', ')} hierher` : '';
+  return planBChoice('planBSwapGo', `${id}|${place.id}`, pname(place.id), INDOOR_STOPS[place.id] + from, PLAN_B_ICONS.indoors);
+ });
+ const body = options.length ?
+  '<p>Der gewählte Ort ersetzt diesen Stopp. Prüft vorher, ob der Ort geöffnet ist.</p>' + planBList(options) :
+  '<p>Für diesen Ort sind keine weiteren Stopps drinnen hinterlegt. Du kannst den Stopp verschieben oder auslassen.</p>';
+ planBDialog('Ersatz für drinnen wählen', pname(id), body, 'planBOptions', id);
+};
+ACT.planBMove = function(id) {
+ const slot = stadtDay();
+ if (!planBStop(id) || S.stadt.skip[id]) return ACT.planB();
+ const dates = tripDates();
+ const options = CITY.map((_, index) => {
+  if (index === slot) return '';
+  const day = CT(index);
+  const date = dates[index] ? fieldDate(dates[index]) + ' · ' : '';
+  const already = day.stops.some(stop => stop.id === id) ? ' · Schon eingeplant' : '';
+  return planBChoice('planBMoveGo', `${id}|${index}`, `Tag ${index+1} · ${day.city}`, date + day.title + already, IC.flag);
+ });
+ planBDialog('Wohin verschieben?', pname(id), planBList(options), 'planBOptions', id);
+};
+
+function planBFinish(message) {
+ $('.plan-b-dialog')?.close();
+ MTAB = 'route';
+ MSEL = null;
+ save();
+ geoCalc();
+ rerender();
+ $('[data-act="planB"]')?.focus({preventScroll:true});
+ toast(message);
+}
+ACT.planBToggle = function(id) {
+ if (!planBStop(id)) return ACT.planB();
+ const wasSkipped = !!S.stadt.skip[id];
+ if (wasSkipped) delete S.stadt.skip[id];
+ else S.stadt.skip[id] = 1;
+ planBFinish(pname(id) + (wasSkipped ? ' ist wieder eingeplant.' : ' wird ausgelassen.'));
+};
+ACT.planBMoveGo = function(value) {
+ const [id, target] = value.split('|');
+ const slot = stadtDay();
+ const index = Number(target);
+ if (!planBStop(id) || S.stadt.skip[id] || !Number.isInteger(index) || !CITY[index] || index === slot) return ACT.planB();
+ const from = CT(slot);
+ const to = CT(index);
+ S.stadt.routes = {
+  ...S.stadt.routes,
+  [from.id]: from.stops.map(stop => stop.id).filter(stopId => stopId !== id),
+  [to.id]: Array.from(new Set([...to.stops.map(stop => stop.id), id]))
+ };
+ planBFinish(`${pname(id)} steht jetzt an Tag ${index+1}.`);
+};
+ACT.planBSwapGo = function(value) {
+ const [id, replacement] = value.split('|');
+ const slot = stadtDay();
+ const stop = planBStop(id);
+ if (!stop || S.stadt.skip[id] || !planBIndoorCandidates(stop, slot).some(place => place.id === replacement)) return ACT.planB();
+ const day = CT(slot);
+ const routes = {...S.stadt.routes};
+ planBSlotsWith(replacement, slot).forEach(index => {
+  const other = CT(index);
+  routes[other.id] = other.stops.map(place => place.id).filter(placeId => placeId !== replacement);
+ });
+ routes[day.id] = day.stops.flatMap(place => place.id === id ? [replacement, id] : [place.id]);
+ S.stadt.routes = routes;
+ S.stadt.skip[id] = 1;
+ delete S.stadt.skip[replacement];
+ planBFinish(pname(replacement) + ' steht jetzt im Tagesplan.');
+};
 
 /* --- p_wie.js --- */
 /* ===== Wie fliegt das? – fixed-screen chapters: steps + live simulation + challenges ===== */
@@ -2391,10 +3015,9 @@ function wesCat(c){return WCATS.filter(function(x){return x[0]===c})[0]}
 function chestSvg(open,col){var I='#13324A';
  if(!open)return '<svg viewBox="0 0 100 80" style="width:100%;height:100%"><ellipse cx="50" cy="74" rx="38" ry="4" fill="#13324A" opacity=".12"/><path d="M14,36 Q14,14 50,14 Q86,14 86,36 Z" fill="#9C6B3E" stroke="'+I+'" stroke-width="2.5" stroke-linejoin="round"/><rect x="14" y="36" width="72" height="36" rx="4" fill="#B88B5A" stroke="'+I+'" stroke-width="2.5"/><path d="M28,16 V72 M72,16 V72" stroke="'+I+'" stroke-width="2" opacity=".55"/><rect x="42" y="32" width="16" height="18" rx="3" fill="#ECD06F" stroke="'+I+'" stroke-width="2"/><circle cx="50" cy="40" r="2.6" fill="'+I+'"/><path d="M50,41 V46" stroke="'+I+'" stroke-width="2"/></svg>';
  return '<svg viewBox="0 0 100 80" style="width:100%;height:100%"><g opacity=".9">'+[0,1,2,3,4].map(function(k){var a=-150+k*30,r=Math.PI/180;return '<path d="M50,40 L'+(50+44*Math.cos(a*r)).toFixed(1)+','+(40+44*Math.sin(a*r)).toFixed(1)+'" stroke="#FBE59B" stroke-width="5" stroke-linecap="round"/>'}).join('')+'</g><ellipse cx="50" cy="74" rx="38" ry="4" fill="#13324A" opacity=".12"/><path d="M16,30 L22,8 Q50,0 78,8 L84,30 Z" fill="#C79A66" stroke="'+I+'" stroke-width="2.5" stroke-linejoin="round"/><rect x="14" y="40" width="72" height="32" rx="4" fill="#E0B57E" stroke="'+I+'" stroke-width="2.5"/><path d="M14,40 Q50,26 86,40" fill="'+col+'" stroke="'+I+'" stroke-width="2"/><circle cx="36" cy="36" r="5" fill="#ECD06F" stroke="'+I+'" stroke-width="1.6"/><circle cx="62" cy="34" r="5" fill="#ECD06F" stroke="'+I+'" stroke-width="1.6"/><path d="M50,22 l3,6 6.5,.8 -4.8,4.4 1.3,6.4 -6,-3.3 -6,3.3 1.3,-6.4 -4.8,-4.4 6.5,-.8z" fill="#fff" stroke="'+I+'" stroke-width="1.5" stroke-linejoin="round"/><path d="M28,40 V72 M72,40 V72" stroke="'+I+'" stroke-width="2" opacity=".45"/></svg>'}
-function slotOfCity(ci){for(var i=0;i<CITY.length;i++)if(cityOrd(i)===ci)return i;return ci}
 function schatzLocs(slot){var res=[];
  if(slot==='all'){WCATS.forEach(function(c){var it=WESEN.filter(function(w){return !w.stop&&w.c===c[0]});if(it.length)res.push({k:'all-'+c[0],n:c[1],sub:'überall unterwegs',it:it,ic:c[3]})});return res}
- var ci=cityOrd(slot),d=CITY[ci];d.stops.concat(d.extras).forEach(function(st){var it=WESEN.filter(function(w){return w.stop===st.id});if(it.length)res.push({k:st.id,n:pname(st.id),sub:st.x?'Extra-Ort':KIND[st.k],it:it,ic:st.k==='eat'?IC.food:st.k==='play'?IC.star:st.k==='view'?IC.eye:IC.map})});return res}
+ var d=CT(slot);d.stops.concat(d.extras).forEach(function(st){var it=WESEN.filter(function(w){return w.stop===st.id});if(it.length)res.push({k:st.id,n:pname(st.id),sub:S.stadt.skip[st.id]?'Ausgelassen':d.extras.includes(st)?'Extra-Ort':KIND[st.k],it:it,ic:st.k==='eat'?IC.food:st.k==='play'?IC.star:st.k==='view'?IC.eye:IC.map})});return res}
 ROUTES.wes=function(){var f=Object.keys(S.wes.found).length,k=Object.keys(S.wes.known).length,td=tripDayOf(today());
  var slot=S.wes.slot!=null?S.wes.slot:(td>-1?td:0);var locs=schatzLocs(slot);
  if(!S.wes.loc||!locs.some(function(l){return l.k===S.wes.loc})){var nf=locs.filter(function(l){return l.it.some(function(w){return !S.wes.found[w.id]})})[0];S.wes.loc=(nf||locs[0]||{}).k}
@@ -2409,7 +3032,8 @@ ROUTES.wes=function(){var f=Object.keys(S.wes.found).length,k=Object.keys(S.wes.
 function wesDetail(w){if(!w)return '';var on=S.wes.found[w.id],kn=S.wes.known[w.id],c=wesCat(w.c),p=w.stop&&PLACE[w.stop];
  var h='<div class="row"><span class="tag" style="background:'+c[2]+'">'+c[1]+'</span><div class="sp"></div>'+(kn?'<span class="tag" style="background:#ECD06F">erforscht ★</span>':on?'<span class="tag" style="background:#B1EAC4">geöffnet ✓</span>':'<span class="tag" style="background:#E6DCC5">🔒 noch zu</span>')+'</div>';
  h+='<div style="width:120px;height:96px;margin:0 auto'+(on?';animation:pop .45s both':'')+'">'+chestSvg(!!on,c[2])+'</div><h2 class="disp" style="font-size:28px;text-align:center">'+esc(w.n)+'</h2>';
- h+=p?'<a class="row" href="#/stadt" data-act="wMap" data-a="'+w.stop+'" style="gap:8px"><span style="width:20px">'+ICON(IC.map)+'</span><span><b>'+esc(pname(w.stop))+'</b> <span class="muted">· Tag '+(slotOfCity(p.day)+1)+' im Stadtplan</span></span></a>':'<span class="muted">Auf deiner Reise zu finden</span>';
+ var mapSlot=p?stadtStopSlot(p.id,S.wes.slot==='all'?null:S.wes.slot):null;
+ h+=mapSlot!=null?'<a class="row" href="#/stadt" data-act="wMap" data-a="'+w.stop+'" style="gap:8px"><span style="width:20px">'+ICON(IC.map)+'</span><span><b>'+esc(pname(w.stop))+'</b> <span class="muted">· Tag '+(mapSlot+1)+' im Stadtplan</span></span></a>':'<span class="muted">Auf deiner Reise zu finden</span>';
  h+='<div style="background:var(--sand);border-radius:14px;padding:10px 12px"><span class="lab" style="color:#13324A">Suchauftrag</span><p style="font-weight:700">'+esc(w.task)+'</p></div>';
  if(!on)return h+'<div class="sp"></div><button class="b p" data-act="wFound" data-a="'+w.id+'">Gefunden! Schatz öffnen '+arrow('#fff')+'</button><p class="muted" style="font-size:14px">Am besten vor Ort tippen. Dann öffnet sich der Schatz und '+esc(S.names.mascot)+' verrät das Geheimnis.</p>';
  h+='<p style="font-size:17.5px">'+esc(w.txt)+'</p>';
@@ -2425,7 +3049,7 @@ ACT.wFound=function(id){if(!S.wes.found[id])ev('find',1,id);S.wes.found[id]=toda
 ACT.wUnfind=function(id){delete S.wes.found[id];delete S.wes.known[id];save();rerender()};
 ACT.wQ=function(v){var x=v.split('|'),w=WESEN.filter(function(e){return e.id===x[0]})[0];if(WZW[w.id]!=null)return;WZW[w.id]=+x[1];if(+x[1]===w.a){if(!S.wes.known[w.id])ev('explore',1,w.id);S.wes.known[w.id]=today();save()}rerender()};
 ACT.wRetry=function(id){delete WZW[id];rerender()};
-ACT.wMap=function(id,el,e){e.preventDefault();MSEL=id;S.stadt.day=PLACE[id].day;S.stadt.autoFor=today();MTAB=PLACE[id].x?'mehr':'route';save();location.hash='#/stadt'};
+ACT.wMap=function(id,el,e){e.preventDefault();if(!selectStadtPlace(id))return;save();location.hash='#/stadt'};
 
 /* ---------- Weltrekorde ---------- */
 var REK={
@@ -2709,7 +3333,10 @@ ACT.copyData=function(){var t=backupText();function fb(){var ta=document.createE
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){toast('Kopiert. Auf dem anderen Gerät „Einfügen“ tippen.')},fb);else fb()};
 ACT.pasteData=function(){sheet('<h2 class="disp" style="font-size:28px">Sicherung einfügen</h2><p class="muted" style="margin:8px 0">Lange in das Feld tippen, „Einfügen“ wählen, dann „Laden“.</p><textarea id="pastebox" style="width:100%;height:140px;border-radius:14px;border:1.5px solid var(--line);padding:10px;font-size:14px"></textarea><div class="row" style="margin-top:10px"><button class="b p" data-act="pasteGo">Laden</button><button class="b" data-act="closeSheet">Abbrechen</button></div>')};
 ACT.pasteGo=function(){var b=$('#pastebox');var t=b?b.value.trim():'';closeSheet();if(!t)return toast('Nichts eingefügt');importText(t)};
-ACT.impMerge=function(){if(!PENDI)return;snapshot();var inc=PENDI,out={};Object.keys(S).concat(Object.keys(inc)).forEach(function(k){if(k in out)return;out[k]=SKIPK[k]?((k in S)?S[k]:inc[k]):((k in S)?((k in inc)?mergeData(S[k],inc[k]):S[k]):inc[k])});S=out;PENDI=null;save();applyTs();closeSheet();toast('Zusammengeführt. Es ging nichts verloren.');rerender()};
+ACT.impMerge=function(){if(!PENDI)return;snapshot();var inc=PENDI,out={};Object.keys(S).concat(Object.keys(inc)).forEach(function(k){if(k in out)return;out[k]=SKIPK[k]?((k in S)?S[k]:inc[k]):((k in S)?((k in inc)?mergeData(S[k],inc[k]):S[k]):inc[k])});
+ // A move edits two day lists together. Merging their individual stops could restore duplicates.
+ out.stadt.routes=Object.keys(S.stadt.routes).length?S.stadt.routes:inc.stadt.routes;
+ S=out;PENDI=null;save();applyTs();closeSheet();toast('Zusammengeführt. Es ging nichts verloren.');rerender()};
 ACT.impReplace=function(){if(!PENDI)return;snapshot();ALLOW_DROP=true;S=PENDI;PENDI=null;save();applyTs();closeSheet();toast('Sicherung geladen. Der alte Stand ist gesichert.');rerender()};
 ACT.restorePrev=function(){var p=null;try{p=JSON.parse(localStorage.getItem(KEY+'.prev')||'null')}catch(e){}if(!p||!p.d)return toast('Kein früherer Stand vorhanden');var cur=S;ALLOW_DROP=true;S=deepMerge(DEFAULTS,p.d);migrate();try{localStorage.setItem(KEY+'.prev',JSON.stringify({t:Date.now(),d:cur}))}catch(e){}save();applyTs();toast('Früherer Stand wiederhergestellt');rerender()};
 ACT.wipe=function(){sheet('<h2 class="disp" style="font-size:32px">Wirklich alles löschen?</h2><p class="muted" style="margin:10px 0 16px">Gepacktes, Tagebuch, Stempel, Schätze und Einstellungen werden gelöscht. Tipp: erst „Sichern“.</p><div class="row"><button class="b c" data-act="wipeGo">Ja, löschen</button><button class="b" data-act="closeSheet">Abbrechen</button></div>')};
@@ -3986,21 +4613,23 @@ function heutePlan(date) {
    illustration: valenciaPicks().some(Boolean) ? 'valencia' : 'reise'
   };
  }
- if (itinerary.id === 'm4' && S.trip.id === SPAIN_TRIP.id) {
+ const activeStops = dayStops(slot);
+ const colorsToday = new Set(activeStops.map(stop => stop.id));
+ if (S.trip.id === SPAIN_TRIP.id && VALENCIA_PROMPTS.some(prompt => colorsToday.has(prompt.id))) {
   const picks = valenciaPicks();
   const count = picks.filter(Boolean).length;
   const finished = !!S.colors.valencia.cardDate || count === picks.length;
-  const next = VALENCIA_PROMPTS.find((_, index) => !picks[index]);
-  return {
+  const next = VALENCIA_PROMPTS.find((prompt, index) => colorsToday.has(prompt.id) && !picks[index]);
+  if (finished || next) return {
    title: 'Welche Farben hat Valencia?',
    detail: 'Schau dich um und male mit deinen Fundstücken eine Postkarte.',
-   href: finished ? '/farben/karte' : '/farben',
+   href: finished ? '/farben/karte' : next.id === VALENCIA_PROMPTS[0].id ? '/farben' : '/farben/'+next.id,
    action: finished ? 'Postkarte ansehen' : count ? 'Weitersuchen' : 'Erste Farbe suchen',
    note: finished ? `${count} von ${picks.length} Farben gesammelt` : `Als Nächstes · ${pname(next.id)}`,
    illustration: 'valencia'
   };
  }
- const stop = dayStops(slot).find(place => !S.stadt.done[place.id] && !S.mu.met[place.id]);
+ const stop = activeStops.find(place => !S.stadt.done[place.id] && !S.mu.met[place.id]);
  return {
   title: itinerary.title,
   detail: stop ? `Als Nächstes geht’s zu „${pname(stop.id)}“.` : 'Schau nach, was heute auf dem Plan steht.',

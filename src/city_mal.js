@@ -125,6 +125,7 @@ CITY.forEach(function(day, dayIndex) {
 });
 // Reise- und Ankunftstage enthalten Orte in zwei Städten.
 PCITY[STOPID.m_haj.n] = 'Hannover';
+PCITY[STOPID.m_vlcstat.n] = 'Valencia';
 var PLACE = STOPID;
 function pdisp(place) { return place.n; }
 function pname(id) { return STOPID[id] ? STOPID[id].n.replace(/\s*\(.*?\)/g, '') : ''; }

@@ -4,10 +4,9 @@ function wesCat(c){return WCATS.filter(function(x){return x[0]===c})[0]}
 function chestSvg(open,col){var I='#13324A';
  if(!open)return '<svg viewBox="0 0 100 80" style="width:100%;height:100%"><ellipse cx="50" cy="74" rx="38" ry="4" fill="#13324A" opacity=".12"/><path d="M14,36 Q14,14 50,14 Q86,14 86,36 Z" fill="#9C6B3E" stroke="'+I+'" stroke-width="2.5" stroke-linejoin="round"/><rect x="14" y="36" width="72" height="36" rx="4" fill="#B88B5A" stroke="'+I+'" stroke-width="2.5"/><path d="M28,16 V72 M72,16 V72" stroke="'+I+'" stroke-width="2" opacity=".55"/><rect x="42" y="32" width="16" height="18" rx="3" fill="#ECD06F" stroke="'+I+'" stroke-width="2"/><circle cx="50" cy="40" r="2.6" fill="'+I+'"/><path d="M50,41 V46" stroke="'+I+'" stroke-width="2"/></svg>';
  return '<svg viewBox="0 0 100 80" style="width:100%;height:100%"><g opacity=".9">'+[0,1,2,3,4].map(function(k){var a=-150+k*30,r=Math.PI/180;return '<path d="M50,40 L'+(50+44*Math.cos(a*r)).toFixed(1)+','+(40+44*Math.sin(a*r)).toFixed(1)+'" stroke="#FBE59B" stroke-width="5" stroke-linecap="round"/>'}).join('')+'</g><ellipse cx="50" cy="74" rx="38" ry="4" fill="#13324A" opacity=".12"/><path d="M16,30 L22,8 Q50,0 78,8 L84,30 Z" fill="#C79A66" stroke="'+I+'" stroke-width="2.5" stroke-linejoin="round"/><rect x="14" y="40" width="72" height="32" rx="4" fill="#E0B57E" stroke="'+I+'" stroke-width="2.5"/><path d="M14,40 Q50,26 86,40" fill="'+col+'" stroke="'+I+'" stroke-width="2"/><circle cx="36" cy="36" r="5" fill="#ECD06F" stroke="'+I+'" stroke-width="1.6"/><circle cx="62" cy="34" r="5" fill="#ECD06F" stroke="'+I+'" stroke-width="1.6"/><path d="M50,22 l3,6 6.5,.8 -4.8,4.4 1.3,6.4 -6,-3.3 -6,3.3 1.3,-6.4 -4.8,-4.4 6.5,-.8z" fill="#fff" stroke="'+I+'" stroke-width="1.5" stroke-linejoin="round"/><path d="M28,40 V72 M72,40 V72" stroke="'+I+'" stroke-width="2" opacity=".45"/></svg>'}
-function slotOfCity(ci){for(var i=0;i<CITY.length;i++)if(cityOrd(i)===ci)return i;return ci}
 function schatzLocs(slot){var res=[];
  if(slot==='all'){WCATS.forEach(function(c){var it=WESEN.filter(function(w){return !w.stop&&w.c===c[0]});if(it.length)res.push({k:'all-'+c[0],n:c[1],sub:'überall unterwegs',it:it,ic:c[3]})});return res}
- var ci=cityOrd(slot),d=CITY[ci];d.stops.concat(d.extras).forEach(function(st){var it=WESEN.filter(function(w){return w.stop===st.id});if(it.length)res.push({k:st.id,n:pname(st.id),sub:st.x?'Extra-Ort':KIND[st.k],it:it,ic:st.k==='eat'?IC.food:st.k==='play'?IC.star:st.k==='view'?IC.eye:IC.map})});return res}
+ var d=CT(slot);d.stops.concat(d.extras).forEach(function(st){var it=WESEN.filter(function(w){return w.stop===st.id});if(it.length)res.push({k:st.id,n:pname(st.id),sub:S.stadt.skip[st.id]?'Ausgelassen':d.extras.includes(st)?'Extra-Ort':KIND[st.k],it:it,ic:st.k==='eat'?IC.food:st.k==='play'?IC.star:st.k==='view'?IC.eye:IC.map})});return res}
 ROUTES.wes=function(){var f=Object.keys(S.wes.found).length,k=Object.keys(S.wes.known).length,td=tripDayOf(today());
  var slot=S.wes.slot!=null?S.wes.slot:(td>-1?td:0);var locs=schatzLocs(slot);
  if(!S.wes.loc||!locs.some(function(l){return l.k===S.wes.loc})){var nf=locs.filter(function(l){return l.it.some(function(w){return !S.wes.found[w.id]})})[0];S.wes.loc=(nf||locs[0]||{}).k}
@@ -22,7 +21,8 @@ ROUTES.wes=function(){var f=Object.keys(S.wes.found).length,k=Object.keys(S.wes.
 function wesDetail(w){if(!w)return '';var on=S.wes.found[w.id],kn=S.wes.known[w.id],c=wesCat(w.c),p=w.stop&&PLACE[w.stop];
  var h='<div class="row"><span class="tag" style="background:'+c[2]+'">'+c[1]+'</span><div class="sp"></div>'+(kn?'<span class="tag" style="background:#ECD06F">erforscht ★</span>':on?'<span class="tag" style="background:#B1EAC4">geöffnet ✓</span>':'<span class="tag" style="background:#E6DCC5">🔒 noch zu</span>')+'</div>';
  h+='<div style="width:120px;height:96px;margin:0 auto'+(on?';animation:pop .45s both':'')+'">'+chestSvg(!!on,c[2])+'</div><h2 class="disp" style="font-size:28px;text-align:center">'+esc(w.n)+'</h2>';
- h+=p?'<a class="row" href="#/stadt" data-act="wMap" data-a="'+w.stop+'" style="gap:8px"><span style="width:20px">'+ICON(IC.map)+'</span><span><b>'+esc(pname(w.stop))+'</b> <span class="muted">· Tag '+(slotOfCity(p.day)+1)+' im Stadtplan</span></span></a>':'<span class="muted">Auf deiner Reise zu finden</span>';
+ var mapSlot=p?stadtStopSlot(p.id,S.wes.slot==='all'?null:S.wes.slot):null;
+ h+=mapSlot!=null?'<a class="row" href="#/stadt" data-act="wMap" data-a="'+w.stop+'" style="gap:8px"><span style="width:20px">'+ICON(IC.map)+'</span><span><b>'+esc(pname(w.stop))+'</b> <span class="muted">· Tag '+(mapSlot+1)+' im Stadtplan</span></span></a>':'<span class="muted">Auf deiner Reise zu finden</span>';
  h+='<div style="background:var(--sand);border-radius:14px;padding:10px 12px"><span class="lab" style="color:#13324A">Suchauftrag</span><p style="font-weight:700">'+esc(w.task)+'</p></div>';
  if(!on)return h+'<div class="sp"></div><button class="b p" data-act="wFound" data-a="'+w.id+'">Gefunden! Schatz öffnen '+arrow('#fff')+'</button><p class="muted" style="font-size:14px">Am besten vor Ort tippen. Dann öffnet sich der Schatz und '+esc(S.names.mascot)+' verrät das Geheimnis.</p>';
  h+='<p style="font-size:17.5px">'+esc(w.txt)+'</p>';
@@ -38,7 +38,7 @@ ACT.wFound=function(id){if(!S.wes.found[id])ev('find',1,id);S.wes.found[id]=toda
 ACT.wUnfind=function(id){delete S.wes.found[id];delete S.wes.known[id];save();rerender()};
 ACT.wQ=function(v){var x=v.split('|'),w=WESEN.filter(function(e){return e.id===x[0]})[0];if(WZW[w.id]!=null)return;WZW[w.id]=+x[1];if(+x[1]===w.a){if(!S.wes.known[w.id])ev('explore',1,w.id);S.wes.known[w.id]=today();save()}rerender()};
 ACT.wRetry=function(id){delete WZW[id];rerender()};
-ACT.wMap=function(id,el,e){e.preventDefault();MSEL=id;S.stadt.day=PLACE[id].day;S.stadt.autoFor=today();MTAB=PLACE[id].x?'mehr':'route';save();location.hash='#/stadt'};
+ACT.wMap=function(id,el,e){e.preventDefault();if(!selectStadtPlace(id))return;save();location.hash='#/stadt'};
 
 /* ---------- Weltrekorde ---------- */
 var REK={

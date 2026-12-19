@@ -1,0 +1,260 @@
+/* Day-plan controls and the offline Plan B picker. */
+.stadt-layout {
+ display: grid;
+ grid-template-columns: minmax(0, 1fr) minmax(350px, 430px);
+ grid-template-areas: "map summary" "map route";
+ grid-template-rows: auto minmax(0, 1fr);
+ gap: 12px 16px;
+ min-height: 100%;
+ height: 100%;
+}
+.stadt-summary {
+ grid-area: summary;
+ min-width: 0;
+ padding: 14px 18px;
+}
+.stadt-summary h2 { font-size: 28px; margin: 4px 0; }
+.stadt-summary p { font-size: 15.5px; color: #d7e9ef; }
+.stadt-stats, .stadt-actions { gap: 6px; margin-top: 10px; }
+.stadt-stats span {
+ padding: 3px 8px;
+ border-radius: 20px;
+ background: #ffffff21;
+ color: #fff;
+ font-size: 13px;
+}
+.stadt-actions > .b {
+ min-height: 42px;
+ color: #fff;
+ background: #ffffff21;
+ border-color: #ffffff38;
+}
+.stadt-actions > .plan-b-trigger {
+ gap: 8px;
+ color: #123b48;
+ background: #ffdd89;
+ border-color: #ffdd89;
+}
+.stadt-actions button:focus-visible,
+.stadt-route-list button:focus-visible {
+ outline: 2px solid var(--field-focus);
+ outline-offset: 3px;
+}
+.plan-b-trigger svg { width: 21px; height: 21px; }
+
+.stadt-map {
+ grid-area: map;
+ position: relative;
+ overflow: hidden;
+ min-height: 230px;
+ background: #f3eee2;
+}
+.stadt-map > :is(#mapbox, iframe) {
+ position: absolute;
+ inset: 0;
+ border: 0;
+}
+.stadt-map > iframe { width: 100%; height: 100%; }
+#mapbox svg { display: block; max-width: none; }
+.stadt-map-tools {
+ position: absolute;
+ top: 10px;
+ left: 10px;
+ right: 52px;
+ z-index: 1;
+ display: flex;
+ gap: 5px;
+ flex-wrap: wrap;
+}
+.stadt-zoom {
+ position: absolute;
+ right: 10px;
+ top: 10px;
+ z-index: 1;
+ display: grid;
+ gap: 6px;
+}
+.stadt-map-pop {
+ position: absolute;
+ inset: auto 8px 8px;
+ z-index: 2;
+ background: var(--paper);
+ color: var(--ink);
+ border-radius: 16px;
+ border: 1px solid var(--line);
+ padding: 10px;
+ display: flex;
+ align-items: flex-start;
+ gap: 8px;
+ font-size: 14px;
+}
+.stadt-map-pop > div:first-child { flex: 1; min-width: 0; }
+.stadt-map-pop b { display: block; }
+.stadt-route {
+ grid-area: route;
+ display: flex;
+ flex-direction: column;
+ gap: 8px;
+ min-height: 0;
+ min-width: 0;
+}
+.stadt-colors { align-self: flex-start; }
+.stadt-route-list { min-height: 0; flex: 1; padding: 8px 12px; }
+.stadt-stop {
+ display: grid;
+ grid-template-columns: 39px minmax(0, 1fr) 40px;
+ align-items: start;
+ gap: 8px;
+ padding: 3px 0;
+}
+.stadt-stop-number {
+ display: grid;
+ place-items: center;
+ align-self: start;
+ width: 38px;
+ height: 38px;
+ margin-top: 6px;
+ border: 1px solid var(--line);
+ border-radius: 50%;
+ background: var(--fill);
+ color: var(--ink);
+ font-weight: 800;
+}
+.stadt-stop-number[aria-pressed="true"] { background: #b1eac4; color: #123b48; }
+.stadt-stop-skip {
+ width: 40px;
+ height: 40px;
+ margin-top: 5px;
+ display: grid;
+ place-items: center;
+ border: 1px solid var(--line);
+ border-radius: 12px;
+ color: var(--ink2);
+}
+.stadt-stop-skip svg { width: 17px; height: 17px; }
+.stadt-stop-name {
+ width: 100%;
+ min-height: 46px;
+ text-align: left;
+ display: grid;
+ place-content: center start;
+ gap: 1px;
+}
+.stadt-stop-name b { font-size: 17px; }
+.stadt-stop-name .lab { letter-spacing: .04em; }
+.stadt-leg {
+ margin: 0 0 0 47px;
+ font-size: 13px;
+ font-weight: 700;
+ color: var(--ink2);
+}
+.stadt-skipped {
+ margin-top: 12px;
+ border-top: 1px solid var(--line);
+ padding-top: 10px;
+}
+.stadt-skipped h3 { margin: 0 0 4px; font-size: 16px; }
+.stadt-skipped > div {
+ display: flex;
+ flex-wrap: wrap;
+ justify-content: space-between;
+ align-items: center;
+ gap: 5px 8px;
+ padding: 4px 0;
+}
+.stadt-skipped small { display: block; color: var(--ink2); }
+.stadt-empty, .stadt-external-routes { margin: 8px 0 4px; }
+
+.plan-b-dialog {
+ width: min(94vw, 490px);
+ max-height: min(86dvh, 690px);
+ overflow: auto;
+ overscroll-behavior: contain;
+ margin: auto;
+ padding: clamp(16px, 4vw, 25px);
+ color: var(--field-ink);
+ background: var(--field-paper);
+ border: 1px solid var(--field-rule);
+ border-radius: 24px;
+ box-shadow: 0 18px 55px #0e22243b;
+}
+.plan-b-dialog::backdrop { background: #11273792; }
+.plan-b-dialog :is(h2,h3,p) { margin: 0; }
+.plan-b-dialog p { color: var(--field-muted); }
+.plan-b-heading {
+ display: flex;
+ align-items: flex-start;
+ justify-content: space-between;
+ gap: 10px;
+ margin-bottom: 12px;
+}
+.plan-b-heading p {
+ color: var(--field-accent);
+ font-weight: 800;
+ font-size: 14px;
+}
+.plan-b-heading h2 {
+ font: 800 clamp(24px, 7vw, 32px)/1.07 Figtree, sans-serif;
+ letter-spacing: -.035em;
+ margin-top: 4px;
+}
+.plan-b-dialog :is(button:focus-visible, h2:focus-visible) {
+ outline: 2px solid var(--field-focus);
+ outline-offset: 3px;
+}
+.plan-b-close {
+ background: var(--field-paper);
+ border: 1px solid var(--field-rule);
+ border-radius: 50%;
+ width: 44px;
+ height: 44px;
+ font-size: 23px;
+ color: var(--field-muted);
+}
+.plan-b-list { display: grid; margin: 12px 0 4px; border-top: 1px solid var(--field-rule); }
+.plan-b-choice {
+ display: grid;
+ grid-template-columns: 38px minmax(0, 1fr) 18px;
+ align-items: center;
+ gap: 11px;
+ padding: 8px 3px;
+ min-height: 60px;
+ text-align: left;
+ border-bottom: 1px solid var(--field-rule);
+ color: var(--field-ink);
+}
+.plan-b-choice:hover { color: var(--field-accent); }
+.plan-b-choice b, .plan-b-choice small { display: block; }
+.plan-b-choice small { font-size: 14px; color: var(--field-muted); margin-top: 1px; }
+.plan-b-choice-icon {
+ display: grid;
+ place-items: center;
+ width: 36px;
+ height: 36px;
+ border-radius: 50%;
+ background: var(--field-selected);
+ color: var(--field-accent);
+}
+.plan-b-dialog svg { width: 19px; height: 19px; }
+.plan-b-back {
+ display: inline-flex;
+ align-items: center;
+ gap: 7px;
+ min-height: 44px;
+ color: var(--field-accent);
+ font-weight: 800;
+}
+.plan-b-skipped { margin-top: 16px; }
+.plan-b-skipped h3 { font-size: 16px; }
+
+@media (orientation: portrait), (max-width: 820px) {
+ .stadt-layout {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "summary" "map" "route";
+  grid-template-rows: auto clamp(240px, 39vh, 320px) auto;
+  height: auto;
+ }
+ .stadt-summary { padding: 12px 14px; }
+ .stadt-actions .plan-b-trigger { flex: 1 1 100%; }
+ .stadt-route-list { overflow: visible; }
+}

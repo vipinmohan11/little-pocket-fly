@@ -1,7 +1,8 @@
 {
-  "version": "1.11.0",
+  "version": "1.12.0",
   "date": "2026-12-19",
   "notes": [
+    "Heute anders: Im Tagesplan einen Stopp drinnen wählen, auf einen anderen Tag legen oder auslassen. Besuche und Erinnerungen bleiben erhalten. Funktioniert offline.",
     "Heute zeigt, was vor, während und nach der Reise als Nächstes ansteht.",
     "Farbensuche in Valencia: Himmel, Wasser und Blätter färben deine eigene Postkarte. Farbwahl und Bildexport funktionieren offline.",
     "Mallorca, Valencia und Alicante sind jetzt die Reiseroute. Briefing und Vorhersagen passen zum Flug nach Palma."

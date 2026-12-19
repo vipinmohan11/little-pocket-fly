@@ -23,21 +23,23 @@ function heutePlan(date) {
    illustration: valenciaPicks().some(Boolean) ? 'valencia' : 'reise'
   };
  }
- if (itinerary.id === 'm4' && S.trip.id === SPAIN_TRIP.id) {
+ const activeStops = dayStops(slot);
+ const colorsToday = new Set(activeStops.map(stop => stop.id));
+ if (S.trip.id === SPAIN_TRIP.id && VALENCIA_PROMPTS.some(prompt => colorsToday.has(prompt.id))) {
   const picks = valenciaPicks();
   const count = picks.filter(Boolean).length;
   const finished = !!S.colors.valencia.cardDate || count === picks.length;
-  const next = VALENCIA_PROMPTS.find((_, index) => !picks[index]);
-  return {
+  const next = VALENCIA_PROMPTS.find((prompt, index) => colorsToday.has(prompt.id) && !picks[index]);
+  if (finished || next) return {
    title: 'Welche Farben hat Valencia?',
    detail: 'Schau dich um und male mit deinen Fundstücken eine Postkarte.',
-   href: finished ? '/farben/karte' : '/farben',
+   href: finished ? '/farben/karte' : next.id === VALENCIA_PROMPTS[0].id ? '/farben' : '/farben/'+next.id,
    action: finished ? 'Postkarte ansehen' : count ? 'Weitersuchen' : 'Erste Farbe suchen',
    note: finished ? `${count} von ${picks.length} Farben gesammelt` : `Als Nächstes · ${pname(next.id)}`,
    illustration: 'valencia'
   };
  }
- const stop = dayStops(slot).find(place => !S.stadt.done[place.id] && !S.mu.met[place.id]);
+ const stop = activeStops.find(place => !S.stadt.done[place.id] && !S.mu.met[place.id]);
  return {
   title: itinerary.title,
   detail: stop ? `Als Nächstes geht’s zu „${pname(stop.id)}“.` : 'Schau nach, was heute auf dem Plan steht.',
