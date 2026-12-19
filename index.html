@@ -712,6 +712,79 @@ html[data-th=weihnacht] .hhero::after{content:"";position:absolute;inset:-100% 0
 @keyframes fwb{0%{transform:scale(.2);opacity:0}15%{opacity:1}100%{transform:scale(1.25);opacity:0}}
 @media (prefers-reduced-motion:reduce){html[data-th=weihnacht] .hhero::after,.fwk{animation:none}}
 
+/* ===== Android devices: Galaxy S8 (360px), Galaxy S23 Ultra (cutout/gesture bar/landscape), Lenovo 10" tablet ===== */
+html,body{overscroll-behavior-y:contain;-webkit-text-size-adjust:100%}
+#app{padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right));padding-top:env(safe-area-inset-top)}
+.toast{top:max(60px,calc(env(safe-area-inset-top) + 12px))}
+.stampt{top:max(64px,calc(env(safe-area-inset-top) + 16px));right:max(18px,env(safe-area-inset-right))}
+.bdgt{top:max(16px,calc(env(safe-area-inset-top) + 10px))}
+.sheet{padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.catch{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+@media (orientation:portrait),(max-width:820px),(max-height:520px){
+ #app{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+ .hubmain{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
+ .topnav{left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));top:auto;height:auto;padding:5px 6px;position:fixed;z-index:60;border-radius:26px;background:color-mix(in srgb,var(--card) 86%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);box-shadow:0 0 0 .5px var(--line),0 10px 30px rgba(0,0,0,.14)}
+ .topnav .brand,.topnav .nr{display:none}
+ .topnav .tabs{margin:0;width:100%;box-shadow:none;background:none;padding:0;justify-content:space-between;gap:0}
+ .topnav .tabs a,.topnav .tabs .mtab{min-height:46px;justify-content:center}
+ .topnav .tabs .mtab{display:flex;flex:1;flex-direction:column;align-items:center;gap:2px;padding:6px 0;font-size:10.5px;font-weight:700;color:var(--ink2);border-radius:18px}
+ .topnav .tabs .mtab svg{width:21px;height:21px}
+ #geofab{bottom:calc(84px + env(safe-area-inset-bottom))}
+}
+/* Galaxy S23 Ultra / S8 in landscape (short wide screen) */
+@media (orientation:landscape) and (max-height:520px){
+ .scr{height:auto;min-height:var(--vh);overflow:visible}
+ .hubshell{display:block;height:auto}
+ .hubmain{display:block;padding-bottom:calc(82px + env(safe-area-inset-bottom))}
+ .hubmain>.scr{height:auto;min-height:0}
+ .hd,.hubmain .hd{height:auto;padding:8px 2px 6px;gap:8px;flex-wrap:wrap}
+ .hd h1,.hubmain .hd h1{font-size:26px}
+ .hhero{height:160px!important}
+ .hgrid,.bgrid,.fbd{display:grid!important;grid-template-columns:1fr 1fr;gap:12px}
+ .dgrid{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:132px;flex:none}
+ .dexw{height:auto}
+ .pcgrid{grid-template-columns:repeat(2,minmax(0,1fr));height:auto;overflow:visible}
+ .bdgrid{grid-template-columns:repeat(4,minmax(0,1fr));height:auto}
+ .topnav{padding:4px 12px}
+ .topnav .tabs a,.topnav .tabs .mtab{flex-direction:row;gap:6px;min-height:40px;font-size:12.5px}
+ .topnav .tabs a .tic svg,.topnav .tabs .mtab svg{width:18px;height:18px}
+}
+/* Galaxy S8 narrow portrait (<= 380px) */
+@media (max-width:380px){
+ #app{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+ .hchip.two{max-width:100%;overflow-x:auto}
+ .hchip.two a{padding:6px 8px;font-size:12px;gap:4px}
+ .hchip.two .muted{display:none}
+ .tchips{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .dgrid{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:148px}
+ .topnav .tabs a,.topnav .tabs .mtab{font-size:9.5px}
+ .pin{grid-template-columns:repeat(3,64px);gap:8px}
+ .pin button{height:56px}
+}
+/* Lenovo 10" Android tablet in portrait (600px–960px wide) */
+@media (min-width:600px) and (orientation:portrait){
+ #app{padding-left:max(24px,env(safe-area-inset-left));padding-right:max(24px,env(safe-area-inset-right))}
+ .hubmain{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+ .topnav{max-width:640px;left:50%;right:auto;width:calc(100% - 32px);transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom))}
+ .topnav .tabs a,.topnav .tabs .mtab{font-size:13px;gap:4px;padding:8px 6px}
+ .topnav .tabs a .tic svg,.topnav .tabs .mtab svg{width:23px;height:23px}
+ .dgrid{grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:165px}
+ .pcgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .bdgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .eltgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .tchips{display:flex!important;flex-wrap:wrap!important;overflow:visible!important}
+ .hgrid{display:grid!important;grid-template-columns:1.2fr 1fr;gap:16px}
+ .hhero{height:220px!important}
+ .bgrid{display:grid!important;grid-template-columns:1.25fr 1fr;gap:16px}
+ .fbd{display:grid!important;grid-template-columns:1.2fr 1fr;gap:16px}
+ .sgrid2{grid-template-columns:1fr 1fr}
+}
+/* Lenovo 10" Android tablet in landscape (>= 900px wide, >= 521px tall) */
+@media (min-width:900px) and (orientation:landscape) and (min-height:521px){
+ .topnav{padding-top:max(8px,env(safe-area-inset-top))}
+ .hubmain .scr>.bd{padding-bottom:max(14px,env(safe-area-inset-bottom))}
+}
+
 /* Paper and ink for Heute and the Valencia field activity. */
 :root {
  --field-paper: #fbf8ed;
@@ -1025,7 +1098,7 @@ html body:has(.field-page) .topnav .tabs a.on {
  .field-page {
   width: min(98%, 550px);
   font-size: calc(17px * var(--ts, 1));
-  padding-bottom: 14px;
+  padding-bottom: calc(18px + env(safe-area-inset-bottom));
  }
  .field-header { min-height: 61px; }
  .field-layout { display: block; padding: 28px 0 0; }
@@ -1042,6 +1115,10 @@ html body:has(.field-page) .topnav .tabs a.on {
  .farben-coin { width: 39px; height: 39px; }
  .farben-options { gap: 8px; margin: 17px 0; }
  .heute-valencia svg { max-height: 270px; }
+}
+@media (min-width: 600px) and (orientation: portrait) {
+ .field-page { width: min(94%, 720px); }
+ .heute-valencia svg { max-height: 360px; }
 }
 @media (max-width: 370px) {
  .farben-swatch { width: 26px; height: 26px; }
@@ -1903,9 +1980,10 @@ function rerender(){var y=window.scrollY,r=parseHash();var keep={};$$('[data-kee
  $$('[data-keep]').forEach(function(e){var k=e.getAttribute('data-keep');if(keep[k]!=null)e.scrollTop=keep[k]})}
 var THEMES=[['ozean','Ozean','#2D6CDF'],['tuerkis','Türkisblau','#0E97A8'],['wald','Wald','#2E9466'],['mandarine','Mandarine','#E07A2F'],['lavendel','Lavendel','#7457DB'],['halloween','Halloween','#F26B1D'],['weihnacht','Weihnachten','#C8372D']];
 function applyTheme(){var t=S.theme||{c:'ozean',m:'hell'},d=t.m==='dunkel'||(t.m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches);var h=document.documentElement;h.setAttribute('data-th',t.c);h.setAttribute('data-dark',d?'1':'0');h.setAttribute('data-glass',t.g?'1':'0');var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t.c==='halloween'?'#1A1030':t.c==='weihnacht'?'#0E3B2C':d?'#000000':'#F5F5F7'}
-var UIZ=1;function fitZoom(){var w=window.innerWidth,h=window.innerHeight,z=(w<900||h>w)?1:Math.max(.8,Math.min(2.2,Math.min(w/1100,h/690)));z=Math.round(z*100)/100;UIZ=z;document.documentElement.style.zoom=z;document.documentElement.style.setProperty('--vh',(h/z)+'px')}
+var UIZ=1;function fitZoom(){var w=window.innerWidth,h=window.innerHeight,z=(w<900||h>w||h<=520)?1:Math.max(.8,Math.min(2.2,Math.min(w/1100,h/690)));z=Math.round(z*100)/100;UIZ=z;document.documentElement.style.zoom=z;document.documentElement.style.setProperty('--vh',(h/z)+'px')}
 applyTheme();try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',applyTheme)}catch(e){}
-var lastW=window.innerWidth;fitZoom();window.addEventListener('resize',function(){if(window.innerWidth===lastW)return;lastW=window.innerWidth;fitZoom();rerender()});
+var lastW=window.innerWidth,lastH=window.innerHeight;fitZoom();function onViewport(){if(window.innerWidth===lastW&&Math.abs(window.innerHeight-lastH)<80)return;lastW=window.innerWidth;lastH=window.innerHeight;fitZoom();rerender()}
+window.addEventListener('resize',onViewport);window.addEventListener('orientationchange',function(){setTimeout(function(){lastW=0;onViewport()},120)});
 function VW(){return innerWidth/UIZ}function VH(){return innerHeight/UIZ}
 window.addEventListener('hashchange',route);
 
@@ -1916,9 +1994,14 @@ document.addEventListener('input',function(e){var t=e.target.closest('[data-in]'
 document.addEventListener('change',function(e){var t=e.target.closest('[data-ch]');if(!t)return;var f=ACT[t.getAttribute('data-ch')];if(f)f(t.value,t,e)});
 ACT.closeSheet=closeSheet;
 
-/* ---------- service worker + update ---------- */
-var SWREG=null,UPD={waiting:null};
-function initSW(){if(!('serviceWorker' in navigator))return;
+/* ---------- service worker + update + PWA install ---------- */
+var SWREG=null,UPD={waiting:null},PWA_PROMPT=null;
+function isStandaloneApp(){return !!(window.KofferAndroid||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true)}
+function canInstallPWA(){return !!PWA_PROMPT&&!isStandaloneApp()}
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();PWA_PROMPT=e;if(typeof rerender==='function')rerender()});
+window.addEventListener('appinstalled',function(){PWA_PROMPT=null;toast('Kofferforscher ist installiert!');if(typeof rerender==='function')rerender()});
+ACT.installApp=function(){if(!PWA_PROMPT)return;var p=PWA_PROMPT;PWA_PROMPT=null;closeSheet();p.prompt();p.userChoice.then(function(res){if(res&&res.outcome==='accepted')toast('Wird installiert …');if(typeof rerender==='function')rerender()}).catch(function(){})};
+function initSW(){if(window.KofferAndroid||!('serviceWorker' in navigator))return;
  navigator.serviceWorker.register('sw.js').then(function(reg){SWREG=reg;
   if(reg.waiting)UPD.waiting=reg.waiting;
   reg.update().catch(function(){});document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update().catch(function(){})});setInterval(function(){reg.update().catch(function(){})},600000);
@@ -3703,8 +3786,8 @@ function mkStamp(id,cat,t,d,ic,c,n,of){var st={id:id,cat:cat,t:t,d:d,ic:ic,c:c,n
 var RAILED={home:1,farben:1,suchen:1,flug:1,abenteuer:1,freunde:1,samm:1};
 var BACKMAP={vor:'/flug',hgr:'/flug',auf:'/flug',wie:'/flug',stadt:'/abenteuer',wes:'/abenteuer',rek:'/abenteuer',tag:'/abenteuer',eltern:'/',pin:'/'};
 function railHtml(cur){var it=[['home','/','Heute',IC.sun],['flug','/flug','Flug',IC.plane],['abenteuer','/abenteuer','Reise',IC.tower],['freunde','/freunde','Muya-Dex',IC.paw],['samm','/samm','Pass',IC.flag]];
- return '<nav class="topnav" aria-label="Hauptmenü"><a class="brand" href="#/"><i>'+(S.theme&&S.theme.c==='weihnacht'?'<svg viewBox="0 0 24 24"><path d="M12 2l2.6 6.2 6.7.5-5.1 4.4 1.6 6.5L12 16l-5.8 3.6 1.6-6.5L2.7 8.7l6.7-.5z" fill="#FFD65A"/></svg>':S.theme&&S.theme.c==='halloween'?'<svg viewBox="0 0 24 24"><path d="M12 6c-1-2 0-3 2-3" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M12 6c-4 0-8 2-8 7s3 7 8 7 8-2 8-7-4-7-8-7z" fill="#fff"/><path d="M9 12l1.5 1.5L9 15zM15 12l-1.5 1.5L15 15zM9.5 17.5l1 -1 1.5 1 1.5-1 1 1" fill="#F26B1D" stroke="#F26B1D" stroke-width=".8"/></svg>':ICON(IC.suitcase,'#fff',2.4))+'</i>Kofferforscher</a><div class="tabs">'+it.map(function(x){return '<a class="'+((x[0]===cur || x[0]==='home' && cur==='farben')?'on':'')+'"'+(x[0]===cur?' aria-current="page"':'')+' href="#'+x[1]+'"><span class="tic">'+ICON(x[3],'currentColor',2.2)+'</span>'+esc(x[2])+'</a>'}).join('')+'<button class="mtab" data-act="moreOpen"><span class="tic">'+ICON('M5 12h.01M12 12h.01M19 12h.01','currentColor',3.2)+'</span>Mehr</button></div><div class="nr"><button class="icb" data-act="themeOpen" aria-label="Farben">'+ICON('M12 3a9 9 0 100 18c1.4 0 2-1 1.6-2-.5-1.2.2-2.5 1.6-2.5H17a4 4 0 004-4c0-5-4-9.5-9-9.5zM7.5 11.5h.01M10 7.5h.01M14.5 7.5h.01','currentColor',2)+'</button><a class="icb" href="#/eltern" aria-label="Für Eltern">'+ICON(IC.gear,'currentColor',2)+'</a></div></nav>'}
-ACT.moreOpen=function(){sheet('<div class="col" style="gap:10px"><button class="b p" style="justify-content:flex-start;gap:12px;padding:16px 18px;font-size:18px" data-act="themeOpen"><span style="width:26px">'+ICON('M12 3a9 9 0 100 18c1.4 0 2-1 1.6-2-.5-1.2.2-2.5 1.6-2.5H17a4 4 0 004-4c0-5-4-9.5-9-9.5z','#fff',2)+'</span>Farben &amp; Stil</button><a class="b" href="#/eltern" style="justify-content:flex-start;gap:12px;padding:16px 18px;font-size:18px" onclick="closeSheet()"><span style="width:26px">'+ICON(IC.gear,'currentColor',2)+'</span>Für Eltern</a></div>')};
+ return '<nav class="topnav" aria-label="Hauptmenü"><a class="brand" href="#/"><i>'+(S.theme&&S.theme.c==='weihnacht'?'<svg viewBox="0 0 24 24"><path d="M12 2l2.6 6.2 6.7.5-5.1 4.4 1.6 6.5L12 16l-5.8 3.6 1.6-6.5L2.7 8.7l6.7-.5z" fill="#FFD65A"/></svg>':S.theme&&S.theme.c==='halloween'?'<svg viewBox="0 0 24 24"><path d="M12 6c-1-2 0-3 2-3" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M12 6c-4 0-8 2-8 7s3 7 8 7 8-2 8-7-4-7-8-7z" fill="#fff"/><path d="M9 12l1.5 1.5L9 15zM15 12l-1.5 1.5L15 15zM9.5 17.5l1 -1 1.5 1 1.5-1 1 1" fill="#F26B1D" stroke="#F26B1D" stroke-width=".8"/></svg>':ICON(IC.suitcase,'#fff',2.4))+'</i>Kofferforscher</a><div class="tabs">'+it.map(function(x){return '<a class="'+((x[0]===cur || x[0]==='home' && cur==='farben')?'on':'')+'"'+(x[0]===cur?' aria-current="page"':'')+' href="#'+x[1]+'"><span class="tic">'+ICON(x[3],'currentColor',2.2)+'</span>'+esc(x[2])+'</a>'}).join('')+'<button class="mtab" data-act="moreOpen"><span class="tic">'+ICON('M5 12h.01M12 12h.01M19 12h.01','currentColor',3.2)+'</span>Mehr</button></div><div class="nr">'+(typeof canInstallPWA==='function'&&canInstallPWA()?'<button class="icb" data-act="installApp" aria-label="App installieren" title="App installieren">'+ICON('M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2','currentColor',2)+'</button>':'')+'<button class="icb" data-act="themeOpen" aria-label="Farben">'+ICON('M12 3a9 9 0 100 18c1.4 0 2-1 1.6-2-.5-1.2.2-2.5 1.6-2.5H17a4 4 0 004-4c0-5-4-9.5-9-9.5zM7.5 11.5h.01M10 7.5h.01M14.5 7.5h.01','currentColor',2)+'</button><a class="icb" href="#/eltern" aria-label="Für Eltern">'+ICON(IC.gear,'currentColor',2)+'</a></div></nav>'}
+ACT.moreOpen=function(){var inst=typeof canInstallPWA==='function'&&canInstallPWA(),st=typeof isStandaloneApp==='function'&&isStandaloneApp();sheet('<div class="col" style="gap:10px">'+(inst?'<button class="b p" style="justify-content:flex-start;gap:12px;padding:16px 18px;font-size:18px" data-act="installApp"><span style="width:26px">'+ICON('M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2','#fff',2)+'</span>App installieren</button>':'')+'<button class="b'+(inst?'':' p')+'" style="justify-content:flex-start;gap:12px;padding:16px 18px;font-size:18px" data-act="themeOpen"><span style="width:26px">'+ICON('M12 3a9 9 0 100 18c1.4 0 2-1 1.6-2-.5-1.2.2-2.5 1.6-2.5H17a4 4 0 004-4c0-5-4-9.5-9-9.5z',inst?'currentColor':'#fff',2)+'</span>Farben &amp; Stil</button><a class="b" href="#/eltern" style="justify-content:flex-start;gap:12px;padding:16px 18px;font-size:18px" onclick="closeSheet()"><span style="width:26px">'+ICON(IC.gear,'currentColor',2)+'</span>Für Eltern</a>'+(!inst&&!st?'<p class="muted" style="font-size:14px;text-align:center;margin-top:4px">Tipp: In Chrome Menü (⋮) → <b>App installieren</b> antippen, damit Kofferforscher offline läuft.</p>':'')+'</div>')};
 ACT.themeOpen=function(){var t=S.theme;sheet('<h2 class="disp" style="font-size:26px;margin-bottom:14px">Farben</h2><div class="lab" style="margin-bottom:8px">Farbe</div><div class="row" style="gap:12px;flex-wrap:wrap;margin-bottom:18px">'+THEMES.map(function(x){return '<button data-act="themeSet" data-a="c|'+x[0]+'" style="display:flex;flex-direction:column;align-items:center;gap:6px;font-weight:700;font-size:14px"><span style="width:52px;height:52px;border-radius:50%;background:'+x[2]+';display:block;box-shadow:'+(t.c===x[0]?'0 0 0 3px var(--card),0 0 0 6px '+x[2]:'none')+'"></span>'+x[1]+'</button>'}).join('')+'</div><div class="lab" style="margin-bottom:8px">Helligkeit</div><div class="seg">'+[['hell','Hell'],['dunkel','Dunkel'],['auto','Automatisch']].map(function(x){return '<button class="'+(t.m===x[0]?'on':'')+'" data-act="themeSet" data-a="m|'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><div class="lab" style="margin:18px 0 8px">Stil</div><div class="seg">'+[[0,'Klar'],[1,'Glas']].map(function(x){return '<button class="'+((t.g?1:0)===x[0]?'on':'')+'" data-act="themeSet" data-a="g|'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>')};
 ACT.themeSet=function(a){var p=a.split('|');S.theme[p[0]]=p[0]==='g'?+p[1]:p[1];save();applyTheme();ACT.themeOpen()};
 function shell(cur,html){return '<div class="hubshell">'+railHtml(cur)+'<div class="hubmain">'+html+'</div></div>'}

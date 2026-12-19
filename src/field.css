@@ -311,7 +311,7 @@ html body:has(.field-page) .topnav .tabs a.on {
  .field-page {
   width: min(98%, 550px);
   font-size: calc(17px * var(--ts, 1));
-  padding-bottom: 14px;
+  padding-bottom: calc(18px + env(safe-area-inset-bottom));
  }
  .field-header { min-height: 61px; }
  .field-layout { display: block; padding: 28px 0 0; }
@@ -328,6 +328,10 @@ html body:has(.field-page) .topnav .tabs a.on {
  .farben-coin { width: 39px; height: 39px; }
  .farben-options { gap: 8px; margin: 17px 0; }
  .heute-valencia svg { max-height: 270px; }
+}
+@media (min-width: 600px) and (orientation: portrait) {
+ .field-page { width: min(94%, 720px); }
+ .heute-valencia svg { max-height: 360px; }
 }
 @media (max-width: 370px) {
  .farben-swatch { width: 26px; height: 26px; }

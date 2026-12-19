@@ -166,9 +166,10 @@ function rerender(){var y=window.scrollY,r=parseHash();var keep={};$$('[data-kee
  $$('[data-keep]').forEach(function(e){var k=e.getAttribute('data-keep');if(keep[k]!=null)e.scrollTop=keep[k]})}
 var THEMES=[['ozean','Ozean','#2D6CDF'],['tuerkis','Türkisblau','#0E97A8'],['wald','Wald','#2E9466'],['mandarine','Mandarine','#E07A2F'],['lavendel','Lavendel','#7457DB'],['halloween','Halloween','#F26B1D'],['weihnacht','Weihnachten','#C8372D']];
 function applyTheme(){var t=S.theme||{c:'ozean',m:'hell'},d=t.m==='dunkel'||(t.m==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches);var h=document.documentElement;h.setAttribute('data-th',t.c);h.setAttribute('data-dark',d?'1':'0');h.setAttribute('data-glass',t.g?'1':'0');var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t.c==='halloween'?'#1A1030':t.c==='weihnacht'?'#0E3B2C':d?'#000000':'#F5F5F7'}
-var UIZ=1;function fitZoom(){var w=window.innerWidth,h=window.innerHeight,z=(w<900||h>w)?1:Math.max(.8,Math.min(2.2,Math.min(w/1100,h/690)));z=Math.round(z*100)/100;UIZ=z;document.documentElement.style.zoom=z;document.documentElement.style.setProperty('--vh',(h/z)+'px')}
+var UIZ=1;function fitZoom(){var w=window.innerWidth,h=window.innerHeight,z=(w<900||h>w||h<=520)?1:Math.max(.8,Math.min(2.2,Math.min(w/1100,h/690)));z=Math.round(z*100)/100;UIZ=z;document.documentElement.style.zoom=z;document.documentElement.style.setProperty('--vh',(h/z)+'px')}
 applyTheme();try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',applyTheme)}catch(e){}
-var lastW=window.innerWidth;fitZoom();window.addEventListener('resize',function(){if(window.innerWidth===lastW)return;lastW=window.innerWidth;fitZoom();rerender()});
+var lastW=window.innerWidth,lastH=window.innerHeight;fitZoom();function onViewport(){if(window.innerWidth===lastW&&Math.abs(window.innerHeight-lastH)<80)return;lastW=window.innerWidth;lastH=window.innerHeight;fitZoom();rerender()}
+window.addEventListener('resize',onViewport);window.addEventListener('orientationchange',function(){setTimeout(function(){lastW=0;onViewport()},120)});
 function VW(){return innerWidth/UIZ}function VH(){return innerHeight/UIZ}
 window.addEventListener('hashchange',route);
 
@@ -179,9 +180,14 @@ document.addEventListener('input',function(e){var t=e.target.closest('[data-in]'
 document.addEventListener('change',function(e){var t=e.target.closest('[data-ch]');if(!t)return;var f=ACT[t.getAttribute('data-ch')];if(f)f(t.value,t,e)});
 ACT.closeSheet=closeSheet;
 
-/* ---------- service worker + update ---------- */
-var SWREG=null,UPD={waiting:null};
-function initSW(){if(!('serviceWorker' in navigator))return;
+/* ---------- service worker + update + PWA install ---------- */
+var SWREG=null,UPD={waiting:null},PWA_PROMPT=null;
+function isStandaloneApp(){return !!(window.KofferAndroid||(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true)}
+function canInstallPWA(){return !!PWA_PROMPT&&!isStandaloneApp()}
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();PWA_PROMPT=e;if(typeof rerender==='function')rerender()});
+window.addEventListener('appinstalled',function(){PWA_PROMPT=null;toast('Kofferforscher ist installiert!');if(typeof rerender==='function')rerender()});
+ACT.installApp=function(){if(!PWA_PROMPT)return;var p=PWA_PROMPT;PWA_PROMPT=null;closeSheet();p.prompt();p.userChoice.then(function(res){if(res&&res.outcome==='accepted')toast('Wird installiert …');if(typeof rerender==='function')rerender()}).catch(function(){})};
+function initSW(){if(window.KofferAndroid||!('serviceWorker' in navigator))return;
  navigator.serviceWorker.register('sw.js').then(function(reg){SWREG=reg;
   if(reg.waiting)UPD.waiting=reg.waiting;
   reg.update().catch(function(){});document.addEventListener('visibilitychange',function(){if(!document.hidden)reg.update().catch(function(){})});setInterval(function(){reg.update().catch(function(){})},600000);
