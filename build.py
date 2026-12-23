@@ -4,7 +4,7 @@ import json,re,pathlib
 R=pathlib.Path(__file__).parent;S=R/'src'
 ver=json.load(open(R/'version.json'))['version']
 pack=(S/'pack.json').read_text(encoding='utf-8')
-FILES=['content.js','city_mal.js','wissen.js','wesen.js','core.js','p_home.js','p_stadt.js','p_plan_b.js','p_wie.js','p_hgr.js','p_auf.js','p_wes.js','p_rek.js','p_misc.js','muya.js','rewards.js','p_hub.js','p_quiz.js','p_geo.js','p_dex.js','p_catch.js','p_pc.js','p_cards.js','p_farben_art.js','p_farben.js','p_heute.js']
+FILES=['content.js','city_mal.js','wissen.js','wesen.js','core.js','p_home.js','p_stadt.js','p_plan_b.js','p_wie.js','p_hgr.js','p_auf.js','p_wes.js','p_rek.js','p_misc.js','muya.js','rewards.js','p_hub.js','p_quiz.js','p_geo.js','p_dex.js','p_catch.js','p_pc.js','p_cards.js','p_farben_art.js','p_farben.js','p_heute.js','p_kugeln.js']
 js='var PACK='+pack+';\n'+''.join('/* --- '+f+' --- */\n'+(S/f).read_text(encoding='utf-8')+'\n' for f in FILES)
 js=re.sub(r"var APP_VERSION='[^']*'","var APP_VERSION='%s'"%ver,js)
 css='\n'.join((S/name).read_text(encoding='utf-8') for name in ['style.css', 'field.css', 'plan_b.css'])

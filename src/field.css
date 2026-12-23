@@ -347,3 +347,7 @@ html body:has(.field-page) .topnav .tabs a.on {
   to { opacity:1; transform:scale(1); }
  }
 }
+/* Schneekugeln */
+.kg-lay{position:fixed;inset:0;z-index:75;background:#c3b3a2}
+.kg-kn{position:relative;width:60px;height:60px;border-radius:50%;background:var(--card);display:grid;place-items:center;flex:none;box-shadow:0 1px 2px rgba(19,50,74,.12),0 8px 18px -10px rgba(19,50,74,.5)}
+.kg-kn i{position:absolute;top:-4px;right:-4px;min-width:24px;height:24px;border-radius:12px;background:#C8372D;color:#fff;font-style:normal;font-weight:800;font-size:15px;display:grid;place-items:center}

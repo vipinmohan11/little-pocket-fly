@@ -10,7 +10,7 @@ fs.rmSync(outWww, { recursive: true, force: true });
 fs.mkdirSync(outWww, { recursive: true });
 fs.mkdirSync(outDrawable, { recursive: true });
 
-for (const file of ['index.html', 'manifest.webmanifest', 'version.json']) {
+for (const file of ['index.html', 'manifest.webmanifest', 'version.json', 'schneekugel.js']) {
   const src = path.join(root, file);
   if (fs.existsSync(src)) fs.copyFileSync(src, path.join(outWww, file));
 }

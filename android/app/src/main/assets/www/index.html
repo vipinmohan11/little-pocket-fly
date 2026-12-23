@@ -1134,6 +1134,10 @@ html body:has(.field-page) .topnav .tabs a.on {
   to { opacity:1; transform:scale(1); }
  }
 }
+/* Schneekugeln */
+.kg-lay{position:fixed;inset:0;z-index:75;background:#c3b3a2}
+.kg-kn{position:relative;width:60px;height:60px;border-radius:50%;background:var(--card);display:grid;place-items:center;flex:none;box-shadow:0 1px 2px rgba(19,50,74,.12),0 8px 18px -10px rgba(19,50,74,.5)}
+.kg-kn i{position:absolute;top:-4px;right:-4px;min-width:24px;height:24px;border-radius:12px;background:#C8372D;color:#fff;font-style:normal;font-weight:800;font-size:15px;display:grid;place-items:center}
 
 /* Day-plan controls and the offline Plan B picker. */
 .stadt-layout {
@@ -1813,7 +1817,7 @@ CITY.forEach(function(day) {
 
 /* --- core.js --- */
 /* ===== Kofferforscher core: state, migration, router, helpers, rewards, update ===== */
-var APP_VERSION='1.12.0';
+var APP_VERSION='1.13.0';
 var KEY='kofferforscher.v1';
 var DEFAULTS={
  theme:{c:'ozean',m:'hell'},
@@ -1958,7 +1962,7 @@ var RANKS=[[0,'Passagier'],[4,'Entdecker'],[10,'Navigator'],[18,'Co-Pilot'],[28,
 function earnedCount(){return Object.keys(S.earned).length}
 function rankOf(n){var r=RANKS[0],nx=null;for(var i=0;i<RANKS.length;i++){if(n>=RANKS[i][0])r=RANKS[i];else{nx=RANKS[i];break}}return{name:r[1],next:nx}}
 function stampProg(st){var v=0;try{v=st.n()}catch(e){}return Math.min(st.of,v)}
-function checkRewards(silent){var neu=[];STAMPS.forEach(function(st){if(S.earned[st.id])return;if(stampProg(st)>=st.of){S.earned[st.id]=today();neu.push(st)}});
+function checkRewards(silent){if(typeof kgCheck==='function')kgCheck(silent);var neu=[];STAMPS.forEach(function(st){if(S.earned[st.id])return;if(stampProg(st)>=st.of){S.earned[st.id]=today();neu.push(st)}});
  if(neu.length){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!silent)neu.forEach(function(st,i){setTimeout(function(){stampToast(st)},i*3600)})}}
 function stampSvg(st,on){var c=on?st.c:'#B8BEC2';return '<svg class="stamp" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="'+(on?c+'33':'none')+'" stroke="'+c+'" stroke-width="3"/><circle cx="50" cy="50" r="38" fill="none" stroke="'+c+'" stroke-width="1.6" stroke-dasharray="3 3"/><g transform="translate(32 30) scale(1.5)" fill="none" stroke="'+(on?'#13324A':'#9AA3A8')+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+st.ic+'"/></g></svg>'}
 function stampToast(st){$$('.stampt').forEach(function(x){x.remove()});var e=document.createElement('a');e.className='stampt';e.href='#/samm';e.innerHTML='<span class="sm">'+stampSvg(st,true)+'</span><span><span class="lab">Neuer Stempel im Reisepass</span><br><b>'+esc(st.t)+'</b><br><span class="muted" style="font-size:15px">'+esc(st.d)+'</span></span>';document.body.appendChild(e);setTimeout(function(){e.remove()},3500)}
@@ -3361,12 +3365,12 @@ Object.defineProperty(SCATS[1],1,{get:function(){return 'Kapitän '+mascotName()
 var stampCat='';ACT.stampCat=function(k){stampCat=k;rerender()};
 ROUTES.samm=function(){var n=earnedCount(),rk=rankOf(n),base=RANKS.filter(function(r){return r[1]===rk.name})[0][0];var dates=tripDates(),td=tripDayOf(today());
  var track=dates.map(function(d,i){var p=dayProgress(i);return '<a href="#/tag/'+d+'" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:3px"><span style="position:relative;display:grid;place-items:center">'+ring(p,38,i===td?'#FF6A52':'#ECD06F',5)+'<b style="position:absolute;font-size:15px;color:#fff">'+(i+1)+'</b></span></a>'}).join('');
- var coll=[['Bordkarten',Object.keys(S.auf.dest).length+passCount(),AIRP.length+2,'#/auf'],['Schätze',Object.keys(S.wes.found).length,WESEN.length,'#/wes'],['Erforscht ★',Object.keys(S.wes.known).length,WESEN.length,'#/wes'],['Flughafen-Bingo',Object.keys(S.auf.bingo).length,16,'#/auf'],['Kapitel-Meister',WISSEN.filter(function(w){return S.earned['wis-'+w.id]}).length,8,'#/wie'],['Erinnerungen',S.mem.length,null,'#/tag'],['Papierflieger-Würfe',S.hgr.log.length,null,'#/hgr']].map(function(c){return '<a href="'+c[3]+'" class="row" style="padding:6px 0;border-top:1px solid rgba(255,255,255,.12)"><span style="flex:1">'+c[0]+'</span><b>'+c[1]+(c[2]?' <span style="opacity:.6;font-weight:500">/ '+c[2]+'</span>':'')+'</b></a>'}).join('');
+ var coll=[['Bordkarten',Object.keys(S.auf.dest).length+passCount(),AIRP.length+2,'#/auf'],['Schätze',Object.keys(S.wes.found).length,WESEN.length,'#/wes'],['Erforscht ★',Object.keys(S.wes.known).length,WESEN.length,'#/wes'],['Flughafen-Bingo',Object.keys(S.auf.bingo).length,16,'#/auf'],['Kapitel-Meister',WISSEN.filter(function(w){return S.earned['wis-'+w.id]}).length,8,'#/wie'],['Erinnerungen',S.mem.length,null,'#/tag'],['Schneekugeln',kgOffen(),kgFig().length,'#/kugeln'],['Papierflieger-Würfe',S.hgr.log.length,null,'#/hgr']].map(function(c){return '<a href="'+c[3]+'" class="row" style="padding:6px 0;border-top:1px solid rgba(255,255,255,.12)"><span style="flex:1">'+c[0]+'</span><b>'+c[1]+(c[2]?' <span style="opacity:.6;font-weight:500">/ '+c[2]+'</span>':'')+'</b></a>'}).join('');
  var gl=SCATS.map(function(c){var st=STAMPS.filter(function(s){return s.cat===c[0]});return st.length?{k:c[0],n:c[1],st:st,got:st.filter(function(s){return S.earned[s.id]}).length}:null}).filter(Boolean);
  var cg=gl.filter(function(g){return g.k===stampCat})[0]||gl[0];
  var chips='<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">'+gl.map(function(g){return '<button class="chip s'+(g===cg?' on':'')+'" data-act="stampCat" data-a="'+g.k+'">'+g.n+' · '+g.got+'/'+g.st.length+'</button>'}).join('')+'</div>';
  var groups=chips+'<div class="stg">'+cg.st.map(function(s){var on=!!S.earned[s.id],p=stampProg(s);return '<div class="sti'+(on?'':' lock')+'" title="'+esc(s.d)+'"><span style="width:64px">'+stampSvg(s,on)+'</span><span>'+esc(s.t)+'</span><span class="lab" style="font-size:12.5px;letter-spacing:.04em;text-transform:none">'+(on?esc(S.earned[s.id].split('-').reverse().join('.')):p+' / '+s.of)+'</span></div>'}).join('')+'</div>';
- return screen(head('REISEPASS','Dein Reisepass','/'),
+ return screen(head('REISEPASS','Dein Reisepass','/',kgKnopf()),
  '<div style="display:grid;grid-template-columns:340px minmax(0,1fr);gap:14px;height:100%"><div class="dark" style="padding:18px 20px;display:flex;flex-direction:column;gap:12px;overflow:auto"><div class="row"><span style="width:58px;height:58px;border-radius:50%;background:#ECD06F;display:grid;place-items:center"><span style="width:30px">'+ICON(IC.star)+'</span></span><div><span class="lab">Rang</span><div class="disp" style="font-size:34px">'+esc(rk.name)+'</div></div></div><div><div class="bar" style="background:rgba(255,255,255,.15)"><i style="width:'+(rk.next?(n-base)/(rk.next[0]-base)*100:100)+'%;background:#ECD06F"></i></div><span class="lab" style="color:#CFE0EA">'+n+' Stempel'+(rk.next?' · noch '+(rk.next[0]-n)+' bis '+rk.next[1]:'')+'</span></div><span class="lab">Reise · Tag 1 bis '+dates.length+'</span><div class="row" style="gap:2px">'+track+'</div><span class="lab">Sammlungen</span><div style="font-size:16px">'+coll+'</div></div>'+
  '<div class="pn" style="padding:14px 16px;min-height:0;overflow:hidden">'+groups+'</div></div>')};
 
@@ -3397,9 +3401,10 @@ ACT.pauseAll=function(m){m=+m;if(m===0)S.pauseUntil=0;else if(m<0){var d=new Dat
 ACT.setName=function(v,el){var k=el.getAttribute('data-a');S.names[k]=v.trim()||(k==='kind'?'':DEFAULTS.names[k]);save()};
 ACT.setTs=function(v){S.ts=+v;save();applyTs();rerender()};
 ACT.pinChange=function(){S.pin=null;save();pinStep=0;unlocked=false;rerender()};
-ACT.exportData=function(){var b=new Blob([JSON.stringify({app:'kofferforscher',version:APP_VERSION,date:new Date().toISOString(),data:S},null,1)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='kofferforscher-sicherung-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(a.href)},500)};
+ACT.exportData=function(){kgBackup().then(exportFile)};
+function exportFile(kg){var b=new Blob([JSON.stringify({app:'kofferforscher',version:APP_VERSION,date:new Date().toISOString(),data:S,kugeln:kg||undefined},null,1)],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='kofferforscher-sicherung-'+today()+'.json';document.body.appendChild(a);a.click();setTimeout(function(){a.remove();URL.revokeObjectURL(a.href)},500)};
 var SKIPK={pin:1,lim:1,mins:1,wpaused:1,pauseUntil:1,used:1,wused:1,names:1,trip:1,v:1,text:1};
-var PENDI=null;
+var PENDI=null,PENDK=null;
 function dataStats(d){return Object.keys(d.earned||{}).length+' Stempel · '+(d.mem||[]).length+' Erinnerungen · '+Object.keys((d.pack||{}).done||{}).length+' Häkchen · '+Object.keys((d.mu||{}).pets||{}).length+' Muya-Freunde'}
 function mergeData(a,b){
  if(Array.isArray(a)&&Array.isArray(b)){var seen={},k=function(x){return JSON.stringify(x&&x.id!=null?x.id:x)};a.forEach(function(x){seen[k(x)]=1});var o=a.slice();b.forEach(function(x){if(!seen[k(x)]){seen[k(x)]=1;o.push(x)}});return o}
@@ -3408,7 +3413,7 @@ function mergeData(a,b){
  return(a==null||a===''||a===0||a===false)?b:a}
 function snapshot(){try{localStorage.setItem(KEY+'.prev',JSON.stringify({t:Date.now(),d:S}))}catch(e){}}
 function importText(txt){try{var j=JSON.parse(txt);if(!j||j.app!=='kofferforscher'||!j.data)throw 0;
- var keep=S;S=deepMerge(DEFAULTS,j.data);migrate();PENDI=S;S=keep;
+ var keep=S;S=deepMerge(DEFAULTS,j.data);migrate();PENDI=S;PENDK=j.kugeln||null;S=keep;
  sheet('<h2 class="disp" style="font-size:30px">Sicherung laden</h2><p class="muted" style="margin:8px 0 12px">Dieses Gerät hat jetzt:<br><b>'+dataStats(S)+'</b><br><br>Die Sicherung enthält:<br><b>'+dataStats(PENDI)+'</b></p><div class="col" style="gap:8px"><button class="b p" data-act="impMerge">Zusammenführen (nichts geht verloren)</button><button class="b" data-act="impReplace">Ersetzen (aktueller Stand wird vorher gesichert)</button><button class="b" data-act="closeSheetGo">Abbrechen</button></div>')}catch(e){toast('Das ist keine Sicherung der App')}}
 ACT.importData=function(v,el){var f=el.files&&el.files[0];if(!f)return;var r=new FileReader();r.onload=function(){importText(r.result);el.value=''};r.readAsText(f)};
 function backupText(){return JSON.stringify({app:'kofferforscher',version:APP_VERSION,date:new Date().toISOString(),data:S})}
@@ -3416,11 +3421,11 @@ ACT.copyData=function(){var t=backupText();function fb(){var ta=document.createE
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(function(){toast('Kopiert. Auf dem anderen Gerät „Einfügen“ tippen.')},fb);else fb()};
 ACT.pasteData=function(){sheet('<h2 class="disp" style="font-size:28px">Sicherung einfügen</h2><p class="muted" style="margin:8px 0">Lange in das Feld tippen, „Einfügen“ wählen, dann „Laden“.</p><textarea id="pastebox" style="width:100%;height:140px;border-radius:14px;border:1.5px solid var(--line);padding:10px;font-size:14px"></textarea><div class="row" style="margin-top:10px"><button class="b p" data-act="pasteGo">Laden</button><button class="b" data-act="closeSheet">Abbrechen</button></div>')};
 ACT.pasteGo=function(){var b=$('#pastebox');var t=b?b.value.trim():'';closeSheet();if(!t)return toast('Nichts eingefügt');importText(t)};
-ACT.impMerge=function(){if(!PENDI)return;snapshot();var inc=PENDI,out={};Object.keys(S).concat(Object.keys(inc)).forEach(function(k){if(k in out)return;out[k]=SKIPK[k]?((k in S)?S[k]:inc[k]):((k in S)?((k in inc)?mergeData(S[k],inc[k]):S[k]):inc[k])});
+ACT.impMerge=function(){if(!PENDI)return;snapshot();kgRestore(PENDK);PENDK=null;var inc=PENDI,out={};Object.keys(S).concat(Object.keys(inc)).forEach(function(k){if(k in out)return;out[k]=SKIPK[k]?((k in S)?S[k]:inc[k]):((k in S)?((k in inc)?mergeData(S[k],inc[k]):S[k]):inc[k])});
  // A move edits two day lists together. Merging their individual stops could restore duplicates.
  out.stadt.routes=Object.keys(S.stadt.routes).length?S.stadt.routes:inc.stadt.routes;
  S=out;PENDI=null;save();applyTs();closeSheet();toast('Zusammengeführt. Es ging nichts verloren.');rerender()};
-ACT.impReplace=function(){if(!PENDI)return;snapshot();ALLOW_DROP=true;S=PENDI;PENDI=null;save();applyTs();closeSheet();toast('Sicherung geladen. Der alte Stand ist gesichert.');rerender()};
+ACT.impReplace=function(){if(!PENDI)return;snapshot();kgRestore(PENDK);PENDK=null;ALLOW_DROP=true;S=PENDI;PENDI=null;save();applyTs();closeSheet();toast('Sicherung geladen. Der alte Stand ist gesichert.');rerender()};
 ACT.restorePrev=function(){var p=null;try{p=JSON.parse(localStorage.getItem(KEY+'.prev')||'null')}catch(e){}if(!p||!p.d)return toast('Kein früherer Stand vorhanden');var cur=S;ALLOW_DROP=true;S=deepMerge(DEFAULTS,p.d);migrate();try{localStorage.setItem(KEY+'.prev',JSON.stringify({t:Date.now(),d:cur}))}catch(e){}save();applyTs();toast('Früherer Stand wiederhergestellt');rerender()};
 ACT.wipe=function(){sheet('<h2 class="disp" style="font-size:32px">Wirklich alles löschen?</h2><p class="muted" style="margin:10px 0 16px">Gepacktes, Tagebuch, Stempel, Schätze und Einstellungen werden gelöscht. Tipp: erst „Sichern“.</p><div class="row"><button class="b c" data-act="wipeGo">Ja, löschen</button><button class="b" data-act="closeSheet">Abbrechen</button></div>')};
 ACT.wipeGo=function(){snapshot();try{localStorage.removeItem(KEY);localStorage.removeItem(KEY+'.bak')}catch(e){}idb(function(db){if(db)try{db.transaction('b','readwrite').objectStore('b').clear()}catch(e){}});ALLOW_DROP=true;load();unlocked=false;closeSheet();location.hash='#/';route()};
@@ -4775,5 +4780,53 @@ ROUTES.home = function() {
   </div>
  </main>`;
 };
+
+/* --- p_kugeln.js --- */
+/* ===== Schneekugeln (im Reisepass): vereist, bis ein Reise-Ziel geschafft ist. Das Flugzeug ist von Anfang an offen.
+   Gezählt wird ab dem ersten Start dieser Funktion, damit alte Reisen nicht alles sofort öffnen.
+   S.kugel={base:{id:Zählerstand},done:{id:Datum = Ziel erreicht},open:{id:Datum = Eis weggewischt}}
+   Der 3D-Teil liegt in schneekugel.js (offline im Service Worker) und wird erst beim Öffnen geladen. ===== */
+var KG_DB='koffer_kugeln';
+function kgCnt(k){return (S.mu.cnt&&S.mu.cnt[k])||0}
+var KG_ZIELE=[
+ {id:'flugzeug',motiv:'flugzeug',ring:'rot',sockel:'marmor',text:'Gute Reise',von:0,ziel:'Diese Kugel gehört dir schon.'},
+ {id:'koffer',motiv:'koffer',ring:'gold',sockel:'eiche',flocken:'konfetti',text:'Kofferforscher',von:20,roh:1,n:function(){return packStats('kind').d},ziel:'Pack 20 von deinen Sachen ein'},
+ {id:'schneemann',motiv:'schneemann',ring:'silber',sockel:'blau',text:'Testpilot',von:5,n:function(){return kgCnt('throw')},ziel:'Mach 5 Testflüge im Tüftel-Hangar'},
+ {id:'ballon',motiv:'ballon',ring:'kupfer',sockel:'gruen',flocken:'gold',text:'Hoch hinaus',von:8,n:function(){return kgCnt('chal')},ziel:'Löse 8 Aufgaben in „Wie fliegt das?“'},
+ {id:'tanne',motiv:'tanne',ring:'gold',sockel:'nussbaum',text:'Frohes Fest',von:2,n:function(){return S.mu.qdone||0},ziel:'Schaffe 2 Tagesaufträge'},
+ {id:'leuchtturm',motiv:'leuchtturm',ring:'silber',sockel:'eiche',text:'Am Meer',von:5,n:function(){return kgCnt('stop')},ziel:'Besuche 5 Orte auf deiner Reise'},
+ {id:'haus',motiv:'haus',ring:'kupfer',sockel:'nussbaum',text:'Meine Reise',von:3,n:function(){return kgCnt('mem')},ziel:'Schreib 3 Erinnerungen ins Reise-Tagebuch'},
+ {id:'fuchs',motiv:'fuchs',ring:'schwarz',sockel:'marmor',flocken:'sterne',text:'Farbenfuchs',von:3,roh:1,n:function(){return Object.keys(S.colors.valencia.picks||{}).length},ziel:'Finde alle 3 Farben in Valencia'},
+ {id:'malen',von:3,n:function(){return kgCnt('stop')},ziel:'Eigene Figur malen: Besuche 3 Orte'},
+ {id:'foto',von:5,n:function(){return kgCnt('mem')},ziel:'Eigenes Foto: Schreib 5 Erinnerungen'}
+];
+function kgS(){var k=S.kugel||(S.kugel={});['base','done','open'].forEach(function(x){if(!k[x])k[x]={}});if(!k.open.flugzeug)k.done.flugzeug=k.open.flugzeug=today();
+ KG_ZIELE.forEach(function(z){if(z.n&&!z.roh&&k.base[z.id]===undefined)k.base[z.id]=z.n()});return k}
+function kgStand(z){var k=kgS();return !z.n||k.done[z.id]?z.von:Math.max(0,Math.min(z.von,z.n()-(z.roh?0:k.base[z.id])))}
+function kgFig(){return KG_ZIELE.filter(function(z){return z.motiv})}
+function kgOffen(){return kgFig().filter(function(z){return kgS().open[z.id]}).length}
+function kgReif(){return kgFig().filter(function(z){return kgS().done[z.id]&&!kgS().open[z.id]}).length}
+function kgCheck(silent){var k=kgS(),neu=[];KG_ZIELE.forEach(function(z){if(k.done[z.id]||kgStand(z)<z.von)return;k.done[z.id]=today();neu.push(z)});
+ if(neu.length){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!silent)setTimeout(function(){kgToast(neu[0])},900)}}
+function kgToast(z){$$('.stampt').forEach(function(x){x.remove()});var e=document.createElement('a');e.className='stampt';e.href='#/kugeln';e.innerHTML='<span class="sm" style="display:grid;place-items:center">'+kgIcon(44)+'</span><span><span class="lab">Geschafft</span><br><b>'+(z.motiv?'Eine Schneekugel taut auf':z.id==='malen'?'Du kannst Figuren malen':'Du kannst Fotos einsetzen')+'</b><br><span class="muted" style="font-size:15px">Tippe hier</span></span>';document.body.appendChild(e);setTimeout(function(){e.remove()},3500)}
+function kgIcon(s){return '<svg width="'+s+'" height="'+s+'" viewBox="0 0 48 48" aria-hidden="true"><path d="M13 38h22l4 7H9z" fill="#C8372D"/><circle cx="24" cy="21" r="18" fill="#DDEBF3" stroke="#13324A" stroke-width="2.4"/><path d="M8.500 29.500c5-4 10-1 15.500-2s10-2.500 15.500 1A18 18 0 018.500 29.500z" fill="#fff"/><path d="M24 8l7 10h-4l6 9H15l6-9h-4z" fill="#2E9466"/><g fill="#fff"><circle cx="14" cy="15" r="1.700"/><circle cx="35" cy="14" r="1.700"/><circle cx="37" cy="23" r="1.500"/></g></svg>'}
+/* kleiner runder Knopf für den Reisepass */
+function kgKnopf(){var n=kgReif();return '<a href="#/kugeln" class="kg-kn" aria-label="Schneekugeln, '+kgOffen()+' von '+kgFig().length+' frei">'+kgIcon(40)+(n?'<i>'+n+'</i>':'')+'</a>'}
+
+var KG_L=null,kgLay=null;
+function kgLade(){if(window.Schneekugel)return Promise.resolve(window.Schneekugel);if(KG_L)return KG_L;
+ KG_L=new Promise(function(ok,no){var s=document.createElement('script');s.src='schneekugel.js';s.onload=function(){window.Schneekugel?ok(window.Schneekugel):no()};s.onerror=no;document.head.appendChild(s)});KG_L.catch(function(){KG_L=null});return KG_L}
+function kgZu(){var l=kgLay;if(!l)return;kgLay=null;try{window.Schneekugel.schliessen()}catch(e){}l.remove()}
+ROUTES.kugeln=function(){return screen(head('REISEPASS','Schneekugeln','/samm'),'<div class="pn pad" id="kgtxt"><p class="muted">Die Schneekugeln werden geholt …</p></div>')};
+ROUTES['post:kugeln']=function(){CLEAN.push(function(){setTimeout(function(){if(parseHash().name!=='kugeln')kgZu()},0)});if(kgLay)return;
+ kgLade().then(function(SK){if(parseHash().name!=='kugeln'||kgLay)return;var k=kgS(),lay=kgLay=document.createElement('div');lay.className='kg-lay';document.body.appendChild(lay);
+  return SK.oeffnen({ziel:lay,speicher:KG_DB,
+   aufgaben:KG_ZIELE.map(function(z){return{id:z.id,motiv:z.motiv,ring:z.ring,sockel:z.sockel,flocken:z.flocken,text:z.text,ziel:z.ziel,von:z.von,stand:kgStand(z),erreicht:!!k.done[z.id],offen:!!k.open[z.id]}}),
+   onFrei:function(id){kgS().open[id]=today();save()},
+   onSchliessen:function(){if(kgLay!==lay)return;kgLay=null;lay.remove();location.hash='#/samm'}})
+ }).catch(function(){var t=$('#kgtxt');if(t)t.innerHTML='<p>Die Schneekugeln konnten nicht geladen werden. Öffne die App einmal mit WLAN.</p>'})};
+/* selbst gebaute Kugeln kommen mit in die Sicherungsdatei */
+function kgBackup(){return kgLade().then(function(SK){return SK.sichern(KG_DB)}).then(function(d){return d.kugeln.length?d:null}).catch(function(){return null})}
+function kgRestore(d){if(d)kgLade().then(function(SK){return SK.wiederherstellen(d,KG_DB)}).catch(function(){})}
 
 </script></body></html>
