@@ -10,7 +10,6 @@ A travel companion app for children (about 8–11 years old), in German. It turn
 - **Before the flight:** packing list, briefing and small predictions
 - **At the airport and in the air:** missions, paper-plane lab, "How does flying work?" chapters
 - **In the city:** day plan and offline map; at each planned place the phone's GPS shows *kalt / warm / heiß*. Answer a short question about the place to catch a friend for the Muya-Dex.
-- **Snow globes:** eight 3D globes; each one stays frozen until a travel goal is reached
 - **Progress:** levels, badges, stamps and a travel diary
 - Works on phone and tablet, light and dark themes
 
