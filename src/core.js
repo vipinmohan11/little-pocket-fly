@@ -3,7 +3,7 @@ var APP_VERSION='1.1.0';
 var KEY='kofferforscher.v1';
 var DEFAULTS={
  theme:{c:'ozean',m:'hell'},
- v:7,pin:null,lim:90,used:{},wused:{},pauseUntil:0,mins:{vor:30,hgr:30,auf:30,wie:40,wes:30,rek:20,tag:20,farben:20},wpaused:{},
+ v:7,pin:null,lim:90,used:{},wused:{},pauseUntil:0,mins:{vor:30,hgr:30,auf:30,wie:40,wes:30,rek:20,tag:20,farben:20,spiele:30},wpaused:{},
  names:{mascot:'Muya',wesen:'Schatzsuche',kind:'',people:[]},ts:1,
  trip:SPAIN_TRIP,
  colors:{valencia:{picks:{},cardDate:null}},

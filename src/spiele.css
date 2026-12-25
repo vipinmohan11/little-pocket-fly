@@ -1,0 +1,19 @@
+/* Spiele */
+.sp-bd{display:flex;flex-direction:column;gap:14px}
+.sp-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1;min-height:0}
+.sp-grid .btile{min-height:76px;color:inherit;text-decoration:none}
+.sp-grid .btile .fic{width:48px;height:48px;font-size:26px}
+.sp-grid .btile .ft{flex:1;min-width:0}
+.sp-grid .btile .ft small{display:block}
+.sp-lv{flex:none;text-align:right;font-size:14px}
+.sp-lv small{display:block;color:var(--ink2);font-weight:700}
+.sp-all{align-self:center}
+#spiel{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:60;background:#12162b}
+@media (orientation:portrait){.sp-grid{flex:none}}
+@media (max-width:599px){.sp-grid{grid-template-columns:1fr}}
+@media (min-width:600px) and (orientation:portrait){
+ .sp-grid{grid-auto-rows:minmax(110px,15vh)}
+ .sp-grid .btile .fic{width:60px;height:60px;font-size:34px}
+ .sp-grid .btile .ft b{font-size:20px}
+ .sp-grid .btile .ft small{font-size:15px}
+}

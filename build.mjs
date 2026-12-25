@@ -13,7 +13,7 @@ const FILES = [
   'p_home.js', 'p_stadt.js', 'p_plan_b.js', 'p_wie.js', 'p_hgr.js', 'p_auf.js',
   'p_wes.js', 'p_rek.js', 'p_misc.js', 'muya.js', 'rewards.js',
   'p_hub.js', 'p_quiz.js', 'p_geo.js', 'p_dex.js', 'p_catch.js',
-  'p_pc.js', 'p_cards.js', 'p_farben_art.js', 'p_farben.js', 'p_heute.js', 'p_kugeln.js',
+  'p_pc.js', 'p_cards.js', 'p_farben_art.js', 'p_farben.js', 'p_heute.js', 'p_kugeln.js', 'p_spiele.js',
 ];
 
 let js = `var PACK=${pack};\n` + FILES
@@ -22,7 +22,7 @@ let js = `var PACK=${pack};\n` + FILES
 
 js = js.replace(/var APP_VERSION='[^']*'/, () => `var APP_VERSION='${ver}'`);
 
-const css = ['style.css', 'field.css', 'plan_b.css']
+const css = ['style.css', 'field.css', 'plan_b.css', 'spiele.css']
   .map((name) => fs.readFileSync(path.join(src, name), 'utf8'))
   .join('\n');
 

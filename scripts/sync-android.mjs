@@ -15,7 +15,7 @@ for (const file of ['index.html', 'manifest.webmanifest', 'version.json', 'schne
   if (fs.existsSync(src)) fs.copyFileSync(src, path.join(outWww, file));
 }
 
-for (const dir of ['assets', 'fonts', 'icons']) {
+for (const dir of ['assets', 'fonts', 'icons', 'spiele']) {
   const src = path.join(root, dir);
   if (fs.existsSync(src)) fs.cpSync(src, path.join(outWww, dir), { recursive: true });
 }

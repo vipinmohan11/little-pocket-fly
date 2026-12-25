@@ -1,7 +1,7 @@
 /* Kofferforscher service worker. Only caches app files; the child's data lives in localStorage and is never touched. */
-const VERSION='1.13.1';
+const VERSION='1.14.0';
 const CACHE='kofferforscher-'+VERSION;
-const FILES=['./','index.html','manifest.webmanifest','schneekugel.js','assets/pano.svg','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png',
+const FILES=['./','index.html','manifest.webmanifest','schneekugel.js','spiele/index.html','assets/pano.svg','icons/icon-192.png','icons/icon-512.png','icons/icon-maskable-512.png',
 'fonts/big-shoulders-display-latin-800-normal.woff2','fonts/big-shoulders-display-latin-900-normal.woff2','fonts/figtree-latin-500-normal.woff2','fonts/figtree-latin-700-normal.woff2','fonts/figtree-latin-800-normal.woff2','fonts/dm-mono-latin-500-normal.woff2','fonts/caveat-latin-700-normal.woff2'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>Promise.all(FILES.map(f=>fetch(new Request(f,{cache:'reload'})).then(r=>{if(!r.ok)throw 0;return c.put(f,r)})))))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('kofferforscher-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

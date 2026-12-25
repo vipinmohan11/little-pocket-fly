@@ -7,6 +7,7 @@ var WINDOWS=[
  {id:'wes',t:'Schatzsuche',s:'Schätze an jedem Ort',c:'#B1EAC4',ic:'M12 21s-7-5-7-11a7 7 0 0114 0c0 6-7 11-7 11zM12 8v4'},
  {id:'rek',t:'Weltrekorde',s:'Echte Rekorde & Quiz',c:'#FFB288',ic:'M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0V4z'},
  {id:'farben',t:'Farbensuche',s:'Malen mit deinen Fundstücken',c:'#006D65',ic:'M12 22a10 10 0 1 1 10-10c0 6-7 2-8 5-1 2 3 5-2 5Z'},
+ {id:'spiele',t:'Spiele',s:'8 Würfelspiele ohne Internet',c:'#7C5BA6',ic:'M4 4h16v16H4zM8.500 8.500h.01M15.500 8.500h.01M12 12h.01M8.500 15.500h.01M15.500 15.500h.01'},
  {id:'tag',t:'Reise-Tagebuch',s:'Deine Erinnerungen',c:'#2779A7',ic:'M5 4h12a2 2 0 012 2v14H7a2 2 0 01-2-2V4zM9 8h6M9 12h6'}
 ];
 function mascotName(){return (typeof S!=='undefined'&&S&&S.names&&S.names.mascot)||'Muya'}
